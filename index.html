@@ -184,6 +184,71 @@
   footer { margin-top: 24px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
   footer p { margin: 0 0 6px; }
   @media (max-width: 520px) { .brand { font-size: 1.25rem; } .top .btn.pub { display: none; } .sbox .btn span { display: none; } .sbox .btn { padding: 0 13px; } .cb { padding: 8px 9px 9px; } }
+
+  /* ===== Xopa v2 : finitions visuelles ===== */
+  :root { --bg: #F6F7F9; --line: #E7EAF0; --ink: #111827; --muted: #5B6474; --blue: #0B5ED7; --red: #E11D48; --red-soft: #FFE4EA; --blue-soft: #EAF2FF; --r: 16px; --shadow: 0 1px 2px rgba(17,24,39,.05), 0 4px 14px rgba(17,24,39,.06); }
+  body::before { height: 3px; }
+  .wrap { padding-top: 10px; }
+  .top { position: sticky; top: 0; z-index: 9; background: rgba(246,247,249,.92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); margin: 0 -14px; padding: 10px 14px; }
+  .brand { font-size: 1.6rem; letter-spacing: -0.035em; }
+  .brand svg { display: none; }
+  .brand b { color: var(--ink); } .brand b + b { color: var(--red); }
+  .tagline { font-size: .82rem; padding-left: 2px; }
+  .btn { border-radius: 12px; font-size: .92rem; }
+  .btn.sm { border-radius: 10px; }
+  .btn.red, .btn.pri { box-shadow: 0 2px 8px rgba(225,29,72,.18); }
+  .btn.pri { box-shadow: 0 2px 8px rgba(11,94,215,.18); }
+
+  .search { top: 60px; padding: 6px 0 6px; }
+  .sbox input { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding-left: 44px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6474' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center / 20px; }
+  .sbox input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11,94,215,.12); }
+  .sbox .btn { border-radius: 14px; }
+  .ctrl select { border-radius: 10px; border-color: var(--line); }
+
+  .chip { border: 0; background: transparent; color: var(--muted); font-weight: 600; padding: 6px 12px; }
+  .chip:hover { color: var(--ink); }
+  .chip small { font-weight: 500; opacity: .8; }
+  .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-radius: 999px; }
+
+  .feed { column-gap: 12px; }
+  @media (max-width: 639px) { .feed { column-gap: 8px; } }
+  .card { border: 0; border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: 12px; transition: transform .15s ease, box-shadow .15s ease; }
+  @media (max-width: 639px) { .card { margin-bottom: 8px; border-radius: 14px; } }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(17,24,39,.06), 0 10px 24px rgba(17,24,39,.10); border-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+  .ph { background: #F3F4F6; }
+  .ph img { padding: 14px; mix-blend-mode: multiply; }
+  .ph.noimg { background: linear-gradient(135deg, #EEF2FF, #FDF2F8); color: #4338CA; font-size: .82rem; aspect-ratio: 1.3; }
+  .pct { top: 10px; left: 10px; background: var(--red); border-radius: 999px; padding: 5px 9px; font-size: .8rem; box-shadow: 0 2px 6px rgba(225,29,72,.25); }
+  .cb { padding: 10px 12px 12px; gap: 5px; }
+  .cb .nm { font-size: .84rem; color: #1F2937; -webkit-line-clamp: 2; }
+  .pr b { color: var(--ink); font-size: 1.08rem; }
+  .pr s { font-size: .76rem; }
+  .meta { font-size: .74rem; }
+  .meta .who { font-weight: 600; color: var(--muted); }
+  .tag { font-size: .66rem; border-radius: 6px; padding: 2px 6px; }
+  .tag.min { background: #DCFCE7; color: #166534; }
+  .tag.new { background: #111827; }
+  .col .grid4 { background: #fff; gap: 0; }
+  .col .grid4 img, .col .grid4 span { background: #F3F4F6; border: 2px solid #fff; padding: 8px; mix-blend-mode: multiply; }
+  .col .ttl { font-size: 1.02rem; letter-spacing: -0.01em; }
+  .kicker { color: var(--red); letter-spacing: .06em; }
+  .txt { background: linear-gradient(160deg, #EEF2FF 0%, #FFF1F2 100%); }
+
+  .ai { border: 0; box-shadow: var(--shadow); background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #0B5ED7, #E11D48) border-box; border: 1.5px solid transparent; }
+  .pick { background: #fff; border-color: var(--line); }
+
+  .panel, .row, .msg { border-color: var(--line); box-shadow: var(--shadow); border-radius: var(--r); }
+  .msg { box-shadow: none; }
+
+  nav.tabs { border-top: 0; box-shadow: 0 -4px 20px rgba(17,24,39,.08); }
+  nav.tabs a { font-weight: 600; }
+  nav.tabs a[aria-current=page] { color: var(--ink); }
+  nav.tabs a[aria-current=page] svg { color: var(--red); }
+  nav.tabs .plus span { width: 52px; height: 38px; border-radius: 14px; box-shadow: 0 4px 12px rgba(225,29,72,.35); }
+  nav.tabs a.off { opacity: .45; cursor: not-allowed; position: relative; }
+  nav.tabs a.off small { position: absolute; top: 6px; right: calc(50% - 30px); background: var(--muted); color: #fff; font-size: .56rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 6px; }
+  dialog { border-radius: 20px; }
 </style>
 </head>
 <body>
@@ -204,7 +269,7 @@
 
 <nav class="tabs" aria-label="Secciones"><div class="in">
   <a href="#/" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Ofertas</a>
-  <a href="#/vivo" data-tab="vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>En vivo</a>
+  <a href="#/vivo" data-tab="vivo" id="tab-vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>En vivo</a>
   <a href="#/publicar" class="plus" aria-label="Publicar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
   <a href="#/comercios" data-tab="comercios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>Comercios</a>
   <a href="#/viajar" data-tab="viajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Viajar</a>
@@ -218,6 +283,8 @@
 const API = "https://monitored-beginning-ricky-vitamins.trycloudflare.com";
 const WEPA_URL = "https://mipty507.github.io";
 // Les offres sont mises à jour chaque nuit par ton script dans l'ancien dépôt : on les lit là-bas, rien à changer dans le script.
+// Les lives sont masqués pour le moment : passe à true pour les réactiver.
+const LIVE_ON = false;
 const DATA_URL = "https://gvigier1.github.io/ofertaspanama/ofertas.json";
 
 // ---------- outils ----------
@@ -421,6 +488,7 @@ function route(soft) {
 addEventListener("hashchange", () => route());
 
 function liveBanner() {
+  if (!LIVE_ON) return "";
   const lv = SOC.lives[0]; if (!lv) return "";
   const t = new Date(lv.starts_at), on = Date.now() >= lv.starts_at && Date.now() < lv.starts_at + 3 * 3600_000;
   return `<button class="live-bar" type="button" data-live="${lv.id}"><span class="dot" aria-hidden="true"></span><span><b>${on ? "En vivo ahora" : "Próximo live"}</b> · ${esc(lv.body)}<br><span>${on ? "Toca para ver los productos" : t.toLocaleString("es-PA", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span></button>`;
@@ -714,6 +782,7 @@ async function uploadPhoto(file) {
 
 // ---------- En vivo ----------
 function renderLive() {
+  if (!LIVE_ON) { $("#view").innerHTML = `<div class="page"><h2>En vivo</h2><div class="msg" style="margin-top:12px"><strong>Muy pronto.</strong><br>Aquí verás ofertas presentadas en directo, con pedidos por WhatsApp mientras miras.</div></div>`; return; }
   const lives = SOC.lives;
   $("#view").innerHTML = `<div class="page"><h2>En vivo</h2><p class="lead">Ofertas presentadas en directo en Facebook, Instagram y TikTok. Pide por WhatsApp mientras miras.</p>
     ${lives.length ? `<div class="list" style="margin-top:12px">${lives.map(lv => `<button class="row" type="button" data-live="${lv.id}" style="cursor:pointer;text-align:left"><span class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--red)"></span><span class="grow"><b>${esc(lv.body)}</b><small>${new Date(lv.starts_at).toLocaleString("es-PA", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span></button>`).join("")}</div>`
@@ -871,6 +940,7 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e;
 $("#install").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#install").hidden = true; });
 addEventListener("appinstalled", () => stat("instalada", "App instalada", true));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!LIVE_ON) { const t = $("#tab-vivo"); t.classList.add("off"); t.setAttribute("aria-disabled", "true"); t.insertAdjacentHTML("beforeend", "<small>Pronto</small>"); t.addEventListener("click", e => e.preventDefault()); }
 load();
 </script>
 </body>
