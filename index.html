@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xopa · Todo Panamá en un solo lugar</title>
+<meta name="description" content="Xopa: las ofertas reales de las tiendas de Panamá, comercios de tu barrio, lives y Wepa para viajar. Un asistente que te ayuda a elegir y una comunidad que comparte sus hallazgos.">
+<meta name="theme-color" content="#0057B8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xopa">
+<script data-goatcounter="https://gvigier.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #13233F; --bg: #F5F8FC; --paper: #FFFFFF; --line: #DCE4EF; --muted: #56627A;
+    --blue: #0057B8; --red: #D21034; --blue-soft: #E5EEFA; --red-soft: #FDE8EB; --green: #0F7A45;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+    --nav: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom)); }
+  body::before { content: ""; display: block; height: 5px; background: linear-gradient(90deg, var(--blue) 0 50%, var(--red) 50% 100%); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  a { color: var(--blue); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 14px 14px 32px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* en-tête */
+  .top { display: flex; align-items: center; gap: 12px; }
+  .brand { font: 700 1.5rem/1 var(--display); letter-spacing: -0.02em; display: flex; align-items: center; gap: 9px; margin: 0; }
+  .brand svg { width: 1.4em; height: .95em; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
+  .brand b { color: var(--blue); } .brand b + b { color: var(--red); }
+  .tagline { color: var(--muted); font-size: .86rem; }
+  @media (max-width: 520px) { .tagline { display: none; } }
+  .top .sp { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink); }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.wa { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.sm { min-height: 36px; padding: 0 12px; font-size: .88rem; }
+  .lead { color: var(--muted); margin: 6px 0 0; font-size: .95rem; }
+
+  /* barre de recherche */
+  .search { position: sticky; top: 0; z-index: 6; background: var(--bg); padding: 12px 0 8px; }
+  .sbox { display: flex; gap: 8px; }
+  .sbox input { flex: 1; min-width: 0; padding: 12px 16px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 1rem; }
+  .sbox input:focus { outline: none; border-color: var(--blue); }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: .86rem; color: var(--muted); }
+  .ctrl select { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 6px 8px; font-size: .86rem; max-width: 46vw; min-height: 36px; }
+  .ctrl label { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
+  .ctrl .n { margin-left: auto; }
+
+  .chips-box { position: relative; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 12px; scrollbar-width: none; scroll-behavior: smooth; overscroll-behavior-x: contain; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips-box.fade-r .chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+  .chips-box.fade-l .chips { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+  .chips-box.fade-l.fade-r .chips { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+  .chips-nav { display: none; position: absolute; top: 4px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 2px 6px rgba(19,35,63,.12); cursor: pointer; align-items: center; justify-content: center; z-index: 2; }
+  .chips-nav svg { width: 18px; height: 18px; }
+  .chips-nav.l { left: -6px; } .chips-nav.r { right: -6px; }
+  @media (hover: hover) and (pointer: fine) { .chips-box.fade-l .chips-nav.l, .chips-box.fade-r .chips-nav.r { display: inline-flex; } }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 13px; font-size: .86rem; cursor: pointer; white-space: nowrap; min-height: 36px; }
+  .chip small { color: var(--muted); margin-left: 4px; }
+  .chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip[aria-pressed=true] small { color: #C9D3E4; }
+
+  /* réponse de l'assistant */
+  .ai { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 6px 0 14px; }
+  .ai h2 { font: 700 1.05rem/1.2 var(--display); margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  .ai h2 svg { width: 20px; height: 20px; color: var(--blue); }
+  .ai p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+  .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .pick { display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: var(--bg); text-align: left; cursor: pointer; }
+  .pick img, .pick .noim { width: 72px; height: 72px; object-fit: contain; background: #fff; border-radius: 8px; flex: none; }
+  .pick .noim { display: grid; place-items: center; font-size: .7rem; color: var(--muted); }
+  .pick b { font: 700 1rem var(--display); color: var(--blue); }
+  .pick .nm { font-size: .82rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pick .why { display: block; font-size: .8rem; color: var(--ink); margin-top: 4px; }
+  .ai .src { font-size: .75rem; color: var(--muted); margin: 10px 0 0; }
+
+  /* bandeau live */
+  .live-bar { display: flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; border-radius: 14px; padding: 10px 14px; margin: 10px 0 0; border: 0; width: 100%; text-align: left; cursor: pointer; }
+  .live-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex: none; box-shadow: 0 0 0 4px rgba(210,16,52,.3); }
+  .live-bar b { font-family: var(--display); } .live-bar span { font-size: .86rem; color: #C9D3E4; }
+
+  /* fil façon RED */
+  .feed { columns: 2; column-gap: 8px; }
+  @media (min-width: 640px) { .feed { columns: auto; column-width: 190px; column-gap: 10px; } }
+  @media (min-width: 900px) { .feed { column-width: 210px; } }
+  .card { break-inside: avoid; display: block; width: 100%; margin: 0 0 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; padding: 0; text-align: left; cursor: pointer; }
+  .card:hover { border-color: #AFC2DC; }
+  .ph { position: relative; background: #fff; }
+  .ph img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; padding: 10px; }
+  .ph.noimg { aspect-ratio: 1.6; background: var(--blue-soft); display: grid; place-items: center; padding: 16px; font: 600 .9rem/1.25 var(--display); color: var(--blue); text-align: center; }
+  .pct { position: absolute; top: 8px; left: 8px; background: var(--red); color: #fff; font: 700 .88rem/1 var(--display); padding: 6px 8px; border-radius: 8px; }
+  .cb { padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .cb .nm { font-size: .86rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pr b { font: 700 1.1rem var(--display); color: var(--blue); }
+  .pr s { color: var(--muted); font-size: .78rem; margin-left: 4px; }
+  .meta { display: flex; align-items: center; gap: 6px; font-size: .76rem; color: var(--muted); }
+  .meta .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta .hc { display: inline-flex; align-items: center; gap: 3px; }
+  .meta svg { width: 14px; height: 14px; }
+  .meta .hc.on { color: var(--red); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: .68rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+  .tag.new { background: var(--ink); color: #fff; } .tag.min { background: var(--blue); color: #fff; }
+  .tag.perm { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .tag.out { background: var(--red-soft); color: var(--red); } .tag.loc { background: #E3F4EA; color: var(--green); }
+  .tag.com { background: var(--red-soft); color: #A30C29; }
+  /* carte sélection */
+  .col .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
+  .col .grid4 img, .col .grid4 span { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; padding: 6px; display: block; }
+  .col .ttl { font: 700 1rem/1.2 var(--display); }
+  .kicker { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+  /* carte texte de la communauté */
+  .txt { padding: 18px 14px; background: linear-gradient(160deg, var(--blue-soft), #fff); font: 600 1rem/1.35 var(--display); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .more { display: block; width: 100%; margin-top: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-weight: 600; cursor: pointer; min-height: 44px; }
+  .msg { background: var(--paper); border: 1px dashed var(--line); border-radius: 14px; padding: 20px; color: var(--muted); }
+  .msg strong { color: var(--ink); }
+
+  /* pages secondaires */
+  .page h2 { font: 700 1.4rem/1.2 var(--display); margin: 18px 0 6px; }
+  .page h3 { font: 700 1.05rem/1.2 var(--display); margin: 18px 0 8px; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .row { display: flex; gap: 10px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row > svg { width: 22px; height: 22px; flex: none; color: var(--blue); }
+  .list { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+  html, body { overflow-x: hidden; }
+  .row small { color: var(--muted); display: block; }
+  form.f { display: grid; gap: 12px; }
+  .f label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; }
+  .f .hint { font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .f input, .f select, .f textarea { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--paper); font-weight: 400; min-height: 44px; }
+  .f textarea { min-height: 100px; resize: vertical; }
+  .f .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .f input, .f select, .f textarea { width: 100%; min-width: 0; }
+  @media (max-width: 520px) { .f .two { grid-template-columns: minmax(0, 1fr); } }
+  .f .err { color: var(--red); font-size: .86rem; min-height: 1.2em; }
+  .ok { background: #E3F4EA; color: var(--green); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+
+  /* barre de navigation */
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--paper); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs .in { display: flex; width: 100%; max-width: 620px; }
+  nav.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: var(--nav); font-size: .72rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  nav.tabs a svg { width: 22px; height: 22px; }
+  nav.tabs a[aria-current=page] { color: var(--blue); }
+  nav.tabs .plus { flex: none; width: 64px; }
+  nav.tabs .plus span { width: 46px; height: 34px; border-radius: 12px; background: var(--red); color: #fff; display: grid; place-items: center; }
+
+  /* fiches */
+  dialog { border: 0; padding: 0; border-radius: 18px; width: min(640px, calc(100vw - 20px)); max-height: calc(100vh - 30px); background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(19,35,63,.3); }
+  dialog::backdrop { background: rgba(19,35,63,.45); }
+  .dh { display: flex; align-items: center; gap: 8px; padding: 10px 10px 0 16px; }
+  .dh h2 { flex: 1; font: 700 1.1rem/1.2 var(--display); margin: 0; }
+  .x { width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+  .x svg { width: 22px; height: 22px; }
+  .db { padding: 8px 16px 18px; overflow: auto; max-height: calc(100vh - 100px); }
+  .big { width: 100%; max-height: 340px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .like.on { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+  .cm { border-top: 1px solid var(--line); padding: 10px 0; font-size: .92rem; }
+  .cm b { font-size: .86rem; } .cm time { color: var(--muted); font-size: .76rem; margin-left: 6px; }
+  .cm button { border: 0; background: none; color: var(--muted); font-size: .76rem; cursor: pointer; padding: 4px; }
+  .cform { display: flex; gap: 8px; margin-top: 8px; }
+  .cform input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; min-height: 44px; }
+  .thread { display: flex; flex-direction: column; gap: 6px; min-height: 160px; max-height: 50vh; overflow: auto; padding: 8px; background: var(--bg); border-radius: 12px; }
+  .bub { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: .92rem; white-space: pre-line; background: var(--paper); border: 1px solid var(--line); align-self: flex-start; }
+  .bub.me { align-self: flex-end; background: var(--blue); border-color: var(--blue); color: #fff; }
+  .bub small { display: block; font-size: .7rem; opacity: .75; margin-top: 2px; }
+  .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: .72rem; font-weight: 700; padding: 1px 7px; }
+  footer { margin-top: 24px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  footer p { margin: 0 0 6px; }
+  @media (max-width: 520px) { .brand { font-size: 1.25rem; } .top .btn.pub { display: none; } .sbox .btn span { display: none; } .sbox .btn { padding: 0 13px; } .cb { padding: 8px 9px 9px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect x="15" width="15" height="10" fill="#D21034"/><rect y="10" width="15" height="10" fill="#0057B8"/><path fill="#0057B8" d="M7.5 2.2l.9 2.7h2.8l-2.3 1.7.9 2.7-2.3-1.7-2.3 1.7.9-2.7-2.3-1.7h2.8z"/><path fill="#D21034" d="M22.5 12.2l.9 2.7h2.8l-2.3 1.7.9 2.7-2.3-1.7-2.3 1.7.9-2.7-2.3-1.7h2.8z"/></svg><span><b>Xo</b><b>pa</b></span></h1>
+    <span class="tagline">Todo Panamá en un solo lugar</span>
+    <span class="sp"></span>
+    <button class="btn sm" id="install" type="button" hidden>Instalar app</button>
+    <button class="btn red sm pub" type="button" data-open="pub">Publicar</button>
+  </header>
+  <main id="view" aria-live="polite"><div class="msg" style="margin-top:16px">Cargando ofertas…</div></main>
+  <footer>
+    <p id="updated"></p>
+    <p>Precios tomados cada noche de las tiendas en línea; pueden variar en tienda o agotarse. «Siempre en oferta» marca los productos con el mismo precio rebajado desde hace más de 45 días: el precio «antes» probablemente no es real. El asistente solo elige entre estas ofertas y no inventa precios. Xopa no vende productos: te lleva a la tienda o al comercio.</p>
+  </footer>
+</div>
+
+<nav class="tabs" aria-label="Secciones"><div class="in">
+  <a href="#/" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Ofertas</a>
+  <a href="#/vivo" data-tab="vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>En vivo</a>
+  <a href="#/publicar" class="plus" aria-label="Publicar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
+  <a href="#/comercios" data-tab="comercios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>Comercios</a>
+  <a href="#/viajar" data-tab="viajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Viajar</a>
+</div></nav>
+
+<dialog id="sheet" aria-labelledby="sheet-t"><div class="dh"><h2 id="sheet-t"></h2><button class="x" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="db" id="sheet-b"></div></dialog>
+
+<script>
+// ---------- réglages ----------
+// Adresse de ton API Cloudflare (sans / final). Vide = la communauté est désactivée, le site marche quand même.
+const API = "";
+const WEPA_URL = "https://mipty507.github.io";
+// Les offres sont mises à jour chaque nuit par ton script dans l'ancien dépôt : on les lit là-bas, rien à changer dans le script.
+const DATA_URL = "https://gvigier1.github.io/ofertaspanama/ofertas.json";
+
+// ---------- outils ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const money = v => "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const raiz = w => w.length > 4 ? w.replace(/(es|s)$/, "") : w;
+const slug = s => fold(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `hace ${Math.max(1, m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const DEVICE = (() => { let d = store.get("op-dev"); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); store.set("op-dev", d); } return d; })();
+const ICON = {
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  heartF: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1-1 2 1-.5 1.5c-3.5.3-7.3-3.5-7-7L10.5 8l1 2z"/></svg>',
+};
+
+// statistiques anonymes (GoatCounter, sans cookies)
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const gcQueue = [];
+function stat(path, title, event = false) { gcQueue.push({ path: "xopa/" + path, title: title || path, event }); flushStats(); }
+function flushStats() { if (!window.goatcounter || !window.goatcounter.count) { setTimeout(flushStats, 1500); return; } while (gcQueue.length) { try { window.goatcounter.count(gcQueue.shift()); } catch {} } }
+
+async function api(path, opts = {}) {
+  if (!API) throw new Error("La comunidad todavía no está activada.");
+  const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "No se pudo conectar. Intenta de nuevo.");
+  return data;
+}
+const imgUrl = p => p && p.startsWith("/img/") ? API + p : p;
+
+// ---------- état ----------
+const pref = store.get("op-pref", {});
+const st = { q: "", tipo: "Todas", tienda: "Todas", orden: pref.orden || "desc", perm: !!pref.perm, shown: 48, chipsX: 0, ai: null };
+let DATA = null, BYID = new Map(), COLS = [];
+const SOC = { posts: [], lives: [], merchants: [], likes: {}, comments: {}, mine: new Set(store.get("op-mylikes", [])) };
+
+// ---------- données ----------
+async function load() {
+  stat(STANDALONE ? "inicio-app" : "inicio", STANDALONE ? "Inicio (app instalada)" : "Inicio (navegador)");
+  try {
+    // les offres viennent de l'ancien dépôt (mis à jour chaque nuit) ; sinon, copie locale
+    let r = await fetch(DATA_URL, { cache: "no-cache" }).catch(() => null);
+    if (!r || !r.ok) r = await fetch("ofertas.json", { cache: "no-cache" });
+    DATA = await r.json();
+    for (const o of DATA.ofertas) {
+      o.id = o.s + ":" + hash(o.url || o.n);
+      o._h = fold(o.n + " " + o.t + " " + (DATA.tiendas[o.s] || ""));
+      BYID.set(o.id, o);
+    }
+    COLS = buildCollections();
+    const d = new Date(DATA.generado);
+    $("#updated").textContent = `Ofertas actualizadas: ${d.toLocaleDateString("es-PA", { day: "numeric", month: "long" })}, ${d.toLocaleTimeString("es-PA", { hour: "2-digit", minute: "2-digit" })} · ${new Set(DATA.ofertas.map(o => o.s)).size} tiendas`;
+    route();
+    loadSocial();
+  } catch {
+    $("#view").innerHTML = `<div class="msg" style="margin-top:16px"><strong>No se pudieron cargar las ofertas.</strong><br>Revisa tu conexión a internet y vuelve a abrir la app.</div>`;
+  }
+}
+
+async function loadSocial() {
+  if (!API) return;
+  try {
+    const [feed, stats, mer] = await Promise.all([api("/feed"), api("/stats?device=" + DEVICE), api("/merchants").catch(() => ({ merchants: [] }))]);
+    SOC.merchants = mer.merchants || [];
+    SOC.posts = feed.posts || []; SOC.lives = feed.lives || [];
+    SOC.likes = stats.likes || {}; SOC.comments = stats.comments || {};
+    SOC.mine = new Set(stats.mine || []); store.set("op-mylikes", [...SOC.mine]);
+    route(true);
+  } catch {}
+}
+
+// sélections calculées sur les vraies offres : rien n'est inventé
+function buildCollections() {
+  const good = DATA.ofertas.filter(o => !o.perm && o.stock !== 0 && o.img && o.d >= 15);
+  const top = (xs, n = 5) => xs.slice().sort((a, b) => b.d - a.d || a.p - b.p).slice(0, n);
+  const out = [];
+  out.push({ id: "c:top", kicker: "Selección del día", title: "Las mayores rebajas de hoy", items: top(good, 8) });
+  const cats = [...new Set(good.map(o => o.t))].map(t => [t, good.filter(o => o.t === t)]).filter(([, xs]) => xs.length >= 5).sort((a, b) => b[1].length - a[1].length);
+  for (const [t, xs] of cats.slice(0, 8)) out.push({ id: "c:t:" + slug(t), kicker: "Top 5", title: `${t}: las mejores ofertas`, cat: t, items: top(xs) });
+  const cheap = good.filter(o => o.p <= 25);
+  if (cheap.length >= 5) out.push({ id: "c:25", kicker: "Bolsillo", title: "Buenas ofertas por menos de $25", items: top(cheap, 8) });
+  const nuevas = good.filter(o => o.nueva);
+  if (nuevas.length >= 4) out.push({ id: "c:new", kicker: "Recién llegadas", title: "Ofertas nuevas de esta noche", items: top(nuevas, 8) });
+  const stores = [...new Set(good.map(o => o.s))].map(s => [s, good.filter(o => o.s === s)]).filter(([, xs]) => xs.length >= 8).sort((a, b) => b[1].length - a[1].length);
+  for (const [s, xs] of stores.slice(0, 4)) out.push({ id: "c:s:" + s, kicker: "Tienda", title: `Lo mejor de ${DATA.tiendas[s] || s}`, items: top(xs) });
+  return out.filter(c => c.items.length >= 4);
+}
+
+// ---------- rendu des cartes ----------
+const target = (kind, id) => (kind === "o" ? "o:" : "p:") + id;
+const likeN = t => SOC.likes[t] || 0;
+const metaRow = (who, t) => `<span class="meta"><span class="who">${esc(who)}</span><span class="hc${SOC.mine.has(t) ? " on" : ""}">${SOC.mine.has(t) ? ICON.heartF : ICON.heart}${likeN(t) || ""}</span>${SOC.comments[t] ? `<span class="hc">${ICON.chat}${SOC.comments[t]}</span>` : ""}</span>`;
+const imgTag = (src, alt = "") => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg');this.replaceWith(document.createTextNode(this.alt||''))">`;
+
+function offerCard(o) {
+  const S = DATA.tiendas, t = target("o", o.id);
+  return `<button class="card" type="button" data-offer="${esc(o.id)}">
+    <div class="ph${o.img ? "" : " noimg"}">${o.img ? imgTag(o.img, o.t) : esc(o.t)}<span class="pct">−${o.d}%</span></div>
+    <div class="cb">
+      <span class="tags">${o.nueva ? '<span class="tag new">Nueva</span>' : ""}${o.min30 ? '<span class="tag min">Más bajo en 30 días</span>' : ""}${o.perm ? '<span class="tag perm">Siempre en oferta</span>' : ""}${o.stock === 0 ? '<span class="tag out">Agotado</span>' : ""}</span>
+      <span class="nm">${esc(o.n)}</span>
+      <span class="pr"><b>${money(o.p)}</b><s>${money(o.pa)}</s></span>
+      ${metaRow(S[o.s] || o.s, t)}
+    </div></button>`;
+}
+
+function colCard(c) {
+  const ims = c.items.slice(0, 4).map(o => o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createElement('span'))">` : "<span></span>").join("");
+  return `<button class="card col" type="button" data-col="${esc(c.id)}"><div class="grid4">${ims}</div>
+    <div class="cb"><span class="kicker">${esc(c.kicker)}</span><span class="ttl">${esc(c.title)}</span>
+    <span class="meta"><span class="who">${c.items.length} productos · hasta −${Math.max(...c.items.map(o => o.d))}%</span></span></div></button>`;
+}
+
+function postCard(p) {
+  const t = target("p", p.id), o = p.offer_id ? BYID.get(p.offer_id) : null;
+  const pic = p.img ? imgUrl(p.img) : o && o.img;
+  const top = pic ? `<div class="ph">${imgTag(pic)}${p.kind === "comercio" && p.price_before > p.price ? `<span class="pct">−${Math.round((1 - p.price / p.price_before) * 100)}%</span>` : ""}</div>` : `<div class="txt">${esc(p.body)}</div>`;
+  return `<button class="card" type="button" data-post="${p.id}">${top}
+    <div class="cb"><span class="tags">${p.kind === "comercio" ? '<span class="tag loc">Comercio local</span>' : '<span class="tag com">Comunidad</span>'}</span>
+    ${pic ? `<span class="nm">${esc(p.body)}</span>` : ""}
+    ${p.kind === "comercio" && p.price != null ? `<span class="pr"><b>${money(p.price)}</b>${p.price_before ? `<s>${money(p.price_before)}</s>` : ""}</span>` : ""}
+    ${metaRow(p.kind === "comercio" ? `${p.author}${p.place ? " · " + p.place : ""}` : p.author, t)}</div></button>`;
+}
+
+// ---------- filtres ----------
+function lista() {
+  const words = fold(st.q).split(/\s+/).filter(Boolean).map(raiz);
+  const aiSet = st.ai && st.ai.q === st.q && st.ai.cands ? new Set(st.ai.cands) : null;
+  let xs = DATA.ofertas.filter(o => (st.perm || !o.perm || (aiSet && aiSet.has(o.id))) && (st.tienda === "Todas" || o.s === st.tienda) && (aiSet ? aiSet.has(o.id) : words.every(w => o._h.includes(w))));
+  const porTipo = new Map();
+  for (const o of xs) porTipo.set(o.t, (porTipo.get(o.t) || 0) + 1);
+  if (st.tipo !== "Todas" && st.tipo !== "Comunidad" && st.tipo !== "Selecciones") xs = xs.filter(o => o.t === st.tipo);
+  const ord = { desc: (a, b) => b.d - a.d, precio: (a, b) => a.p - b.p, ahorro: (a, b) => (b.pa - b.p) - (a.pa - a.p), nuevas: (a, b) => (b.nueva - a.nueva) || (b.d - a.d), likes: (a, b) => likeN("o:" + b.id) - likeN("o:" + a.id) || b.d - a.d }[st.orden] || ((a, b) => b.d - a.d);
+  return { xs: xs.sort(ord), porTipo, total: [...porTipo.values()].reduce((a, b) => a + b, 0) };
+}
+
+function feedItems(xs) {
+  const filtering = st.q || st.tienda !== "Todas";
+  if (st.tipo === "Comunidad") return SOC.posts.map(p => ({ k: "p", p }));
+  if (st.tipo === "Selecciones") return COLS.map(c => ({ k: "c", c }));
+  const offers = xs.slice(0, st.shown).map(o => ({ k: "o", o }));
+  if (filtering) return offers;
+  const cols = st.tipo === "Todas" ? COLS.slice() : COLS.filter(c => c.cat === st.tipo);
+  const posts = st.tipo === "Todas" ? SOC.posts.slice() : [];
+  const out = [];
+  offers.forEach((it, i) => {
+    if (i % 9 === 1 && cols.length) out.push({ k: "c", c: cols.shift() });
+    if (i % 5 === 3 && posts.length) out.push({ k: "p", p: posts.shift() });
+    out.push(it);
+  });
+  return out;
+}
+
+// ---------- pages ----------
+function route(soft) {
+  const h = location.hash.replace(/^#/, "") || "/";
+  $$("nav.tabs a[data-tab]").forEach(a => a.toggleAttribute("aria-current", false));
+  const tab = h.startsWith("/vivo") ? "vivo" : h.startsWith("/comercios") ? "comercios" : h.startsWith("/viajar") ? "viajar" : "inicio";
+  const a = $(`nav.tabs a[data-tab="${tab}"]`); if (a && !h.startsWith("/publicar")) a.setAttribute("aria-current", "page");
+  if (!DATA) return;
+  // un rechargement en arrière-plan ne redessine que l'accueil (pour ne pas effacer un formulaire en cours)
+  if (soft && tab !== "inicio") return;
+  if (soft && /^\/(admin|bandeja|m\/)/.test(h)) return;
+  if (h.startsWith("/publicar")) { openPublish(); history.replaceState(null, "", "#/"); return renderHome(); }
+  if (h.startsWith("/admin")) return renderAdmin();
+  const mk = h.match(/^\/m\/([a-f0-9]{32})$/); if (mk) { store.set("op-mkey", mk[1]); history.replaceState(null, "", "#/bandeja"); }
+  if (h.startsWith("/bandeja") || mk) return renderInbox();
+  if (tab === "vivo") return renderLive();
+  if (tab === "comercios") return renderMerchants();
+  if (tab === "viajar") return renderTravel();
+  renderHome(false, soft);
+  const m = h.match(/^\/o\/(.+)$/); if (m && !soft) { const o = BYID.get(decodeURIComponent(m[1])); if (o) openOffer(o); }
+}
+addEventListener("hashchange", () => route());
+
+function liveBanner() {
+  const lv = SOC.lives[0]; if (!lv) return "";
+  const t = new Date(lv.starts_at), on = Date.now() >= lv.starts_at && Date.now() < lv.starts_at + 3 * 3600_000;
+  return `<button class="live-bar" type="button" data-live="${lv.id}"><span class="dot" aria-hidden="true"></span><span><b>${on ? "En vivo ahora" : "Próximo live"}</b> · ${esc(lv.body)}<br><span>${on ? "Toca para ver los productos" : t.toLocaleString("es-PA", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span></button>`;
+}
+
+function renderHome(keepFocus, soft) {
+  const { xs, porTipo, total } = lista();
+  const S = DATA.tiendas;
+  const tipos = [...porTipo.entries()].sort((a, b) => b[1] - a[1]);
+  const tiendas = [...new Set(DATA.ofertas.map(o => o.s))].sort((a, b) => (S[a] || a).localeCompare(S[b] || b, "es"));
+  const items = feedItems(xs);
+  const showMore = !["Comunidad", "Selecciones"].includes(st.tipo) && xs.length > st.shown;
+  const y = soft ? scrollY : null;
+  $("#view").innerHTML = `
+    ${liveBanner()}
+    <div class="search">
+      <form class="sbox" id="sform" role="search">
+        <label class="sr" for="q">Buscar o preguntar</label>
+        <input type="search" id="q" value="${esc(st.q)}" placeholder="Busca o pregunta: «una refri por menos de $500»" autocomplete="off" enterkeyhint="search">
+        <button class="btn pri" type="submit" ${API ? "" : "hidden"}>${ICON.spark}<span>Preguntar</span></button>
+      </form>
+      <div class="ctrl">
+        <select id="tienda" aria-label="Tienda"><option value="Todas">Todas las tiendas</option>${tiendas.map(t => `<option value="${esc(t)}"${t === st.tienda ? " selected" : ""}>${esc(S[t] || t)}</option>`).join("")}</select>
+        <select id="orden" aria-label="Ordenar">${[["desc", "Mayor descuento"], ["ahorro", "Mayor ahorro en $"], ["precio", "Menor precio"], ["nuevas", "Nuevas primero"], ["likes", "Más gustadas"]].map(([v, l]) => `<option value="${v}"${v === st.orden ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <label><input type="checkbox" id="perm"${st.perm ? " checked" : ""}> Ver «siempre en oferta»</label>
+        <span class="n">${xs.length.toLocaleString("es-PA")} ofertas</span>
+      </div>
+    </div>
+    <div id="ai">${aiPanel()}</div>
+    <div class="chips-box">
+      <button class="chips-nav l" type="button" aria-label="Ver categorías anteriores">${ICON.left}</button>
+      <div class="chips" role="group" aria-label="Filtrar">
+        <button class="chip" type="button" data-t="Todas" aria-pressed="${st.tipo === "Todas"}">Para ti<small>${total.toLocaleString("es-PA")}</small></button>
+        <button class="chip" type="button" data-t="Selecciones" aria-pressed="${st.tipo === "Selecciones"}">Selecciones<small>${COLS.length}</small></button>
+        ${API ? `<button class="chip" type="button" data-t="Comunidad" aria-pressed="${st.tipo === "Comunidad"}">Comunidad<small>${SOC.posts.length}</small></button>` : ""}
+        ${tipos.map(([t, n]) => `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === st.tipo}">${esc(t)}<small>${n.toLocaleString("es-PA")}</small></button>`).join("")}
+      </div>
+      <button class="chips-nav r" type="button" aria-label="Ver más categorías">${ICON.right}</button>
+    </div>
+    ${items.length ? `<div class="feed">${items.map(it => it.k === "o" ? offerCard(it.o) : it.k === "c" ? colCard(it.c) : postCard(it.p)).join("")}</div>
+      ${showMore ? `<button class="more" id="more" type="button">Ver más ofertas (${(xs.length - st.shown).toLocaleString("es-PA")})</button>` : ""}`
+    : st.tipo === "Comunidad" ? `<div class="msg"><strong>Todavía no hay publicaciones.</strong><br>Sé el primero: comparte una buena compra o la oferta de tu comercio.<br><br><button class="btn red sm" type="button" data-open="pub">Publicar</button></div>`
+    : `<div class="msg"><strong>No hay ofertas${st.q ? ` para «${esc(st.q)}»` : ""}.</strong><br>Prueba con otra palabra u otra tienda${API ? ", o toca «Preguntar» para que el asistente busque por ti" : ""}.</div>`}`;
+  bindHome(keepFocus);
+  if (y != null) scrollTo(0, y);
+}
+
+let searchTimer = null;
+function bindHome(keepFocus) {
+  const S = DATA.tiendas;
+  $("#q").addEventListener("input", e => {
+    st.q = e.target.value; st.shown = 48; if (st.ai && st.ai.q !== st.q) st.ai = null; renderHome(true);
+    clearTimeout(searchTimer);
+    if (slug(st.q).length >= 3) searchTimer = setTimeout(() => stat("buscar/" + slug(st.q), st.q, true), 1500);
+  });
+  if (keepFocus) { const i = $("#q"); i.focus(); i.setSelectionRange(st.q.length, st.q.length); }
+  $("#sform").addEventListener("submit", e => { e.preventDefault(); if (API && st.q.trim().length >= 3) ask(st.q.trim()); });
+  $("#tienda").addEventListener("change", e => { st.tienda = e.target.value; st.shown = 48; renderHome(); stat("tienda/" + slug(S[st.tienda] || st.tienda), st.tienda, true); });
+  $("#orden").addEventListener("change", e => { st.orden = e.target.value; store.set("op-pref", { orden: st.orden, perm: st.perm }); renderHome(); });
+  $("#perm").addEventListener("change", e => { st.perm = e.target.checked; store.set("op-pref", { orden: st.orden, perm: st.perm }); renderHome(); });
+  $$(".chip").forEach(b => b.addEventListener("click", () => { st.chipsX = $(".chips").scrollLeft; st.tipo = b.dataset.t; st.shown = 48; renderHome(); stat("tipo/" + slug(st.tipo), st.tipo, true); }));
+  const more = $("#more"); if (more) more.addEventListener("click", () => { st.shown += 48; renderHome(false, true); });
+  setupChips();
+}
+
+function setupChips() {
+  const box = $(".chips-box"), row = $(".chips"); if (!box || !row) return;
+  const upd = () => { const max = row.scrollWidth - row.clientWidth; box.classList.toggle("fade-l", row.scrollLeft > 4); box.classList.toggle("fade-r", row.scrollLeft < max - 4); };
+  row.style.scrollBehavior = "auto"; row.scrollLeft = st.chipsX || 0; row.style.scrollBehavior = "";
+  row.addEventListener("scroll", upd, { passive: true });
+  row.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const max = row.scrollWidth - row.clientWidth;
+    if ((e.deltaY < 0 && row.scrollLeft <= 0) || (e.deltaY > 0 && row.scrollLeft >= max)) return;
+    e.preventDefault(); row.scrollLeft += e.deltaY;
+  }, { passive: false });
+  $(".chips-nav.l", box).addEventListener("click", () => { row.scrollLeft -= row.clientWidth * 0.7; });
+  $(".chips-nav.r", box).addEventListener("click", () => { row.scrollLeft += row.clientWidth * 0.7; });
+  window.onresize = upd; upd();
+}
+
+// ---------- assistant IA (ancré sur ofertas.json) ----------
+function aiPanel() {
+  const a = st.ai; if (!a) return "";
+  if (a.loading) return `<section class="ai"><h2>${ICON.spark}Buscando la mejor opción…</h2><p>Comparo precios y tiendas en las ofertas de hoy.</p></section>`;
+  if (a.error) return `<section class="ai"><h2>${ICON.spark}Asistente</h2><p>${esc(a.error)}</p></section>`;
+  const picks = a.picks.map(p => ({ ...p, o: BYID.get(p.id) })).filter(p => p.o);
+  return `<section class="ai" aria-label="Respuesta del asistente"><h2>${ICON.spark}${picks.length ? "Mi recomendación" : "No encontré una buena opción"}</h2>
+    ${a.intro ? `<p>${esc(a.intro)}</p>` : ""}
+    ${picks.length ? `<div class="picks">${picks.map(({ o, por_que }) => `<button class="pick" type="button" data-offer="${esc(o.id)}">${o.img ? `<img src="${esc(o.img)}" alt="" referrerpolicy="no-referrer">` : `<span class="noim">${esc(o.t)}</span>`}
+      <span><span class="nm">${esc(o.n)}</span><b>${money(o.p)}</b> <s style="color:var(--muted);font-size:.78rem">${money(o.pa)}</s><br><small style="color:var(--muted)">${esc(DATA.tiendas[o.s] || o.s)}${o.perm ? " · siempre en oferta" : ""}</small>${por_que ? `<span class="why">${esc(por_que)}</span>` : ""}</span></button>`).join("")}</div>` : ""}
+    <p class="src">Elegido entre ${a.n} ofertas reales de hoy${a.n ? " (las ves todas abajo)" : ""}. Precios y tiendas tomados de los datos, no del asistente.</p></section>`;
+}
+
+async function ask(q) {
+  st.ai = { loading: true, q }; $("#ai").innerHTML = aiPanel(); stat("ia/" + slug(q), q, true);
+  try {
+    const f = await api("/ask/parse", { method: "POST", body: JSON.stringify({ q, categorias: [...new Set(DATA.ofertas.map(o => o.t))] }) });
+    const kws = (f.palabras || []).map(w => raiz(fold(w))).filter(w => w.length >= 3);
+    let xs = DATA.ofertas.filter(o => o.stock !== 0 && (!f.precio_max || o.p <= f.precio_max) && (!f.precio_min || o.p >= f.precio_min) && (!f.categoria || o.t === f.categoria) && (!kws.length || kws.some(w => o._h.includes(w))));
+    if (!xs.length && f.categoria) xs = DATA.ofertas.filter(o => o.stock !== 0 && (!f.precio_max || o.p <= f.precio_max) && kws.some(w => o._h.includes(w)));
+    xs.sort(f.orden === "precio" ? (a, b) => a.p - b.p : (a, b) => (a.perm - b.perm) || b.d - a.d);
+    const cand = xs.slice(0, 25);
+    if (!cand.length) { st.ai = { q, intro: `No hay ofertas hoy que respondan a «${q}». Prueba con otro precio o revisa mañana: actualizamos cada noche.`, picks: [], n: 0 }; $("#ai").innerHTML = aiPanel(); return; }
+    const r = await api("/ask/pick", { method: "POST", body: JSON.stringify({ q, items: cand.map(o => ({ id: o.id, n: o.n, p: o.p, pa: o.pa, d: o.d, tienda: DATA.tiendas[o.s] || o.s, perm: o.perm, stock: o.stock })) }) });
+    const ok = new Set(cand.map(o => o.id));
+    st.ai = { q, intro: r.intro || "", picks: (r.picks || []).filter(p => ok.has(p.id)), n: cand.length, cands: cand.map(o => o.id) };
+  } catch (e) { st.ai = { q, error: e.message }; }
+  if (st.q === q) renderHome(); else $("#ai").innerHTML = aiPanel();
+}
+
+// ---------- fiches ----------
+const sheet = $("#sheet");
+function openSheet(title, html) {
+  $("#sheet-t").textContent = title; $("#sheet-b").innerHTML = html;
+  if (!sheet.open) sheet.showModal();
+  $("#sheet-b").scrollTop = 0;
+}
+sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest("[data-close]")) sheet.close(); });
+
+function socialBlock(t) {
+  return `<div class="acts">
+      <button class="btn like${SOC.mine.has(t) ? " on" : ""}" type="button" data-like="${esc(t)}" aria-pressed="${SOC.mine.has(t)}">${SOC.mine.has(t) ? ICON.heartF : ICON.heart}<span>${likeN(t) || "Me gusta"}</span></button>
+      <button class="btn" type="button" data-share>${ICON.share}Compartir</button>
+    </div>
+    <section aria-label="Comentarios"><h3 style="font:700 1rem var(--display);margin:8px 0">Comentarios</h3>
+      <div id="cms">${API ? "Cargando…" : '<p style="color:var(--muted);font-size:.9rem">Los comentarios llegan muy pronto.</p>'}</div>
+      ${API ? `<form class="cform" id="cform"><label class="sr" for="ctext">Tu comentario</label><input id="ctext" maxlength="300" placeholder="Escribe un comentario…" required><button class="btn pri" type="submit">Enviar</button></form><p class="f"><span class="err" id="cerr" style="color:var(--red);font-size:.85rem"></span></p>` : ""}
+    </section>`;
+}
+
+function openOffer(o) {
+  const S = DATA.tiendas, t = target("o", o.id);
+  stat("ver/" + slug(S[o.s] || o.s), o.n, true);
+  openSheet(S[o.s] || o.s, `
+    ${o.img ? `<img class="big" src="${esc(o.img)}" alt="${esc(o.n)}" referrerpolicy="no-referrer">` : ""}
+    <p style="margin:12px 0 4px;font-weight:600">${esc(o.n)}</p>
+    <p class="pr" style="margin:0"><b style="font-size:1.5rem">${money(o.p)}</b><s>${money(o.pa)}</s> <span class="tag out" style="font-size:.8rem">−${o.d}%</span></p>
+    <p class="tags" style="margin:8px 0">${o.min30 ? '<span class="tag min">Más bajo en 30 días</span>' : ""}${o.perm ? '<span class="tag perm">Siempre en oferta: el precio «antes» probablemente no es real</span>' : ""}${o.stock === 0 ? '<span class="tag out">Agotado</span>' : ""}</p>
+    <div class="acts"><a class="btn pri" href="${esc(o.url)}" target="_blank" rel="noopener" data-go="${esc(o.s)}">${ICON.ext}Ver en ${esc(S[o.s] || o.s)}</a>
+      ${API ? `<button class="btn" type="button" data-review="${esc(o.id)}">Escribir una reseña</button>` : ""}
+      ${isAdmin() ? `<button class="btn sm" type="button" data-copy="${esc(o.id)}">Copiar ID</button>` : ""}</div>
+    ${socialBlock(t)}`);
+  sheet.dataset.target = t; sheet.dataset.share = location.origin + location.pathname + "#/o/" + encodeURIComponent(o.id); sheet.dataset.title = o.n;
+  loadComments(t);
+}
+
+function openCol(c) {
+  openSheet(c.title, `<p style="color:var(--muted);margin:0 0 10px;font-size:.9rem">Seleccionado automáticamente entre las ofertas de esta noche: mayor descuento, con stock, sin «siempre en oferta».</p>
+    <div class="list">${c.items.map(o => `<button class="pick" type="button" data-offer="${esc(o.id)}">${o.img ? `<img src="${esc(o.img)}" alt="" referrerpolicy="no-referrer">` : `<span class="noim">${esc(o.t)}</span>`}<span><span class="nm">${esc(o.n)}</span><b>${money(o.p)}</b> <span class="tag out">−${o.d}%</span><br><small style="color:var(--muted)">${esc(DATA.tiendas[o.s] || o.s)}</small></span></button>`).join("")}</div>`);
+}
+
+function openPost(p) {
+  const t = target("p", p.id), o = p.offer_id ? BYID.get(p.offer_id) : null;
+  const mer = p.kind === "comercio" ? SOC.merchants.find(m => fold(m.name) === fold(p.author)) : null;
+  const wa = p.whatsapp ? `https://wa.me/${p.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hola, vi su oferta en Xopa: " + p.body.slice(0, 80))}` : "";
+  openSheet(p.kind === "comercio" ? p.author : "Comunidad", `
+    ${p.img ? `<img class="big" src="${esc(imgUrl(p.img))}" alt="">` : ""}
+    <p style="margin:12px 0 4px;white-space:pre-line">${esc(p.body)}</p>
+    ${p.kind === "comercio" && p.price != null ? `<p class="pr" style="margin:0"><b style="font-size:1.4rem">${money(p.price)}</b>${p.price_before ? `<s>${money(p.price_before)}</s>` : ""}</p>` : ""}
+    <p style="color:var(--muted);font-size:.85rem;margin:6px 0">${esc(p.author)}${p.place ? " · " + esc(p.place) : ""} · ${ago(p.created)}</p>
+    ${o ? `<button class="pick" type="button" data-offer="${esc(o.id)}" style="width:100%">${o.img ? `<img src="${esc(o.img)}" alt="" referrerpolicy="no-referrer">` : ""}<span><span class="nm">${esc(o.n)}</span><b>${money(o.p)}</b><br><small style="color:var(--muted)">${esc(DATA.tiendas[o.s] || o.s)}</small></span></button>` : ""}
+    ${(wa || mer) ? `<div class="acts">${mer && mer.chat ? `<button class="btn pri" type="button" data-chat="${mer.id}">${ICON.chat}Chatear aquí</button>` : ""}${wa ? `<a class="btn wa" href="${wa}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>` : ""}</div>` : ""}
+    ${socialBlock(t)}`);
+  sheet.dataset.target = t; sheet.dataset.share = location.origin + location.pathname; sheet.dataset.title = p.body.slice(0, 60);
+  loadComments(t);
+}
+
+function openLive(lv) {
+  const ids = (lv.offer_id || "").split(",").filter(Boolean);
+  const prods = ids.map(id => BYID.get(id)).filter(Boolean);
+  const t = new Date(lv.starts_at), on = Date.now() >= lv.starts_at && Date.now() < lv.starts_at + 3 * 3600_000;
+  const wa = n => lv.whatsapp ? `https://wa.me/${lv.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hola, lo quiero (live de Xopa): " + n)}` : "";
+  openSheet(on ? "En vivo ahora" : "Próximo live", `<p style="font:700 1.15rem var(--display);margin:4px 0">${esc(lv.body)}</p>
+    <p style="color:var(--muted);margin:0 0 10px">${t.toLocaleString("es-PA", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
+    <div class="acts"><a class="btn red" href="${esc(lv.url)}" target="_blank" rel="noopener">${ICON.ext}${on ? "Ver el live" : "Ir al live"}</a></div>
+    ${prods.length ? `<h3 style="font:700 1rem var(--display)">Productos del live</h3><div class="list">${prods.map(o => `<div class="row">${o.img ? `<img src="${esc(o.img)}" alt="" referrerpolicy="no-referrer" style="width:60px;height:60px;object-fit:contain">` : ""}<span class="grow"><span style="font-size:.86rem">${esc(o.n)}</span><br><b style="color:var(--blue)">${money(o.p)}</b> <small style="display:inline">${esc(DATA.tiendas[o.s] || o.s)}</small></span>${lv.whatsapp ? `<a class="btn wa sm" href="${wa(o.n)}" target="_blank" rel="noopener">Pedir</a>` : `<button class="btn sm" type="button" data-offer="${esc(o.id)}">Ver</button>`}</div>`).join("")}</div>` : ""}`);
+}
+
+async function loadComments(t) {
+  if (!API) return;
+  try {
+    const { comments } = await api("/comments?target=" + encodeURIComponent(t));
+    if (sheet.dataset.target !== t) return;
+    $("#cms").innerHTML = comments.length ? comments.map(c => `<div class="cm"><b>${esc(c.author)}</b><time>${ago(c.created)}</time><button type="button" data-report="${c.id}">Reportar</button><br>${esc(c.body)}</div>`).join("") : '<p style="color:var(--muted);font-size:.9rem;margin:0">Sé el primero en comentar.</p>';
+  } catch (e) { $("#cms").textContent = e.message; }
+  const f = $("#cform");
+  if (f) f.onsubmit = async ev => {
+    ev.preventDefault();
+    const name = await askName(); if (!name) return;
+    const body = $("#ctext").value.trim(); if (body.length < 2) return;
+    try {
+      await api("/comments", { method: "POST", body: JSON.stringify({ target: t, author: name, device: DEVICE, body }) });
+      SOC.comments[t] = (SOC.comments[t] || 0) + 1; $("#ctext").value = ""; $("#cerr").textContent = ""; loadComments(t); stat("comentar", "Comentario", true);
+    } catch (e) { $("#cerr").textContent = e.message; }
+  };
+}
+
+async function askName() {
+  let n = store.get("op-name", "");
+  if (!n) { n = (prompt("¿Con qué nombre quieres aparecer?") || "").trim().slice(0, 40); if (n) store.set("op-name", n); }
+  return n;
+}
+
+async function toggleLike(t, btn) {
+  const was = SOC.mine.has(t);
+  was ? SOC.mine.delete(t) : SOC.mine.add(t);
+  SOC.likes[t] = Math.max(0, likeN(t) + (was ? -1 : 1)); store.set("op-mylikes", [...SOC.mine]);
+  const paint = () => { if (btn) { btn.classList.toggle("on", SOC.mine.has(t)); btn.setAttribute("aria-pressed", SOC.mine.has(t)); btn.innerHTML = `${SOC.mine.has(t) ? ICON.heartF : ICON.heart}<span>${likeN(t) || "Me gusta"}</span>`; } };
+  paint(); stat(was ? "unlike" : "like", "Me gusta", true);
+  if (!API) return;
+  try { const r = await api("/like", { method: "POST", body: JSON.stringify({ target: t, device: DEVICE }) }); SOC.likes[t] = r.count; r.liked ? SOC.mine.add(t) : SOC.mine.delete(t); store.set("op-mylikes", [...SOC.mine]); paint(); } catch {}
+}
+
+// clics partout
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-offer],[data-col],[data-post],[data-live],[data-like],[data-share],[data-review],[data-open],[data-report],[data-copy],[data-go],[data-chat]");
+  if (!el) return;
+  if (el.dataset.go) { stat("ir/" + slug(DATA.tiendas[el.dataset.go] || el.dataset.go), "Ir a " + el.dataset.go, true); return; }
+  if (el.dataset.chat) { const m = SOC.merchants.find(x => String(x.id) === el.dataset.chat) || store.get("op-chats", []).find(x => String(x.id) === el.dataset.chat); if (m) openChat(m); return; }
+  if (el.dataset.offer) { const o = BYID.get(el.dataset.offer); if (o) openOffer(o); }
+  else if (el.dataset.col) { const c = COLS.find(x => x.id === el.dataset.col); if (c) openCol(c); }
+  else if (el.dataset.post) { const p = SOC.posts.find(x => String(x.id) === el.dataset.post); if (p) openPost(p); }
+  else if (el.dataset.live) { const l = SOC.lives.find(x => String(x.id) === el.dataset.live); if (l) openLive(l); }
+  else if (el.dataset.like) toggleLike(el.dataset.like, el);
+  else if (el.hasAttribute("data-share")) {
+    const data = { title: sheet.dataset.title, url: sheet.dataset.share };
+    if (navigator.share) { try { await navigator.share(data); } catch {} } else { try { await navigator.clipboard.writeText(data.url); el.lastChild.textContent = "Enlace copiado"; } catch {} }
+    stat("compartir", "Compartir", true);
+  }
+  else if (el.dataset.review) openPublish({ kind: "resena", offer: el.dataset.review });
+  else if (el.dataset.open === "pub") openPublish();
+  else if (el.dataset.report) { try { await api("/report", { method: "POST", body: JSON.stringify({ id: +el.dataset.report }) }); el.textContent = "Reportado"; el.disabled = true; } catch {} }
+  else if (el.dataset.copy) { try { await navigator.clipboard.writeText(el.dataset.copy); el.textContent = "Copiado"; } catch { prompt("ID de la oferta:", el.dataset.copy); } }
+});
+
+// ---------- publier ----------
+function openPublish(opt = {}) {
+  if (!API) { openSheet("Publicar", `<p>Muy pronto podrás compartir tus hallazgos y publicar las ofertas de tu comercio.</p>`); return; }
+  const o = opt.offer ? BYID.get(opt.offer) : null;
+  const kind = opt.kind || "resena";
+  openSheet("Publicar", `<form class="f" id="pform">
+    <label>¿Qué quieres publicar?<select name="kind"><option value="resena"${kind === "resena" ? " selected" : ""}>Una recomendación o reseña</option><option value="comercio"${kind === "comercio" ? " selected" : ""}>Una oferta de mi comercio</option></select></label>
+    ${o ? `<input type="hidden" name="offer_id" value="${esc(o.id)}"><div class="row">${o.img ? `<img src="${esc(o.img)}" alt="" referrerpolicy="no-referrer" style="width:48px;height:48px;object-fit:contain">` : ""}<span class="grow" style="font-size:.86rem">${esc(o.n)}<small>${money(o.p)} · ${esc(DATA.tiendas[o.s] || o.s)}</small></span></div>` : ""}
+    <label><span id="nlab">Tu nombre</span><input name="author" maxlength="40" required value="${kind === "comercio" ? "" : esc(store.get("op-name", ""))}"></label>
+    <label>Texto <span class="hint" id="thint">${kind === "comercio" ? "Qué ofreces, hasta cuándo y cómo comprarlo." : "Cuenta qué compraste, el precio, dónde, y si lo recomiendas."}</span><textarea name="body" maxlength="600" minlength="10" required></textarea></label>
+    <div class="com" ${kind === "comercio" ? "" : "hidden"}>
+      <div class="two"><label>Precio de oferta ($)<input name="price" type="number" step="0.01" min="0" inputmode="decimal"></label><label>Precio antes ($)<input name="price_before" type="number" step="0.01" min="0" inputmode="decimal"></label></div>
+      <div class="two" style="margin-top:12px"><label>Lugar<input name="place" maxlength="80" placeholder="Ej.: Panamá Pacífico"></label><label>WhatsApp<input name="whatsapp" maxlength="20" inputmode="tel" placeholder="+507 6000-0000"></label></div>
+    </div>
+    <label>Foto <span class="hint">Opcional, una sola.</span><input name="foto" type="file" accept="image/*"></label>
+    <p class="hint" style="margin:0;color:var(--muted);font-size:.82rem">Revisamos cada publicación antes de mostrarla, para evitar estafas y ofertas falsas.</p>
+    <span class="err" id="perr"></span>
+    <button class="btn red" type="submit">Enviar a revisión</button></form>`);
+  const f = $("#pform");
+  f.kind.addEventListener("change", () => {
+    const com = f.kind.value === "comercio";
+    $(".com", f).hidden = !com; $("#nlab").textContent = com ? "Nombre del comercio" : "Tu nombre";
+    $("#thint").textContent = com ? "Qué ofreces, hasta cuándo y cómo comprarlo." : "Cuenta qué compraste, el precio, dónde, y si lo recomiendas.";
+    f.author.value = com ? "" : store.get("op-name", "");
+  });
+  if (kind === "comercio") $("#nlab").textContent = "Nombre del comercio";
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const btn = $("button[type=submit]", f); btn.disabled = true; $("#perr").textContent = "";
+    try {
+      let img = null;
+      if (f.foto.files[0]) img = (await uploadPhoto(f.foto.files[0])).img;
+      const d = Object.fromEntries(new FormData(f)); delete d.foto;
+      if (f.kind.value !== "comercio") store.set("op-name", d.author);
+      await api("/posts", { method: "POST", body: JSON.stringify({ ...d, img, device: DEVICE }) });
+      $("#sheet-b").innerHTML = `<p class="ok">¡Gracias! Tu publicación está en revisión y aparecerá pronto.</p>`;
+      stat("publicar/" + f.kind.value, "Publicación", true);
+    } catch (e) { $("#perr").textContent = e.message; btn.disabled = false; }
+  });
+}
+
+async function uploadPhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1080 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
+  const r = await fetch(API + "/upload", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "No se pudo subir la foto.");
+  return data;
+}
+
+// ---------- En vivo ----------
+function renderLive() {
+  const lives = SOC.lives;
+  $("#view").innerHTML = `<div class="page"><h2>En vivo</h2><p class="lead">Ofertas presentadas en directo en Facebook, Instagram y TikTok. Pide por WhatsApp mientras miras.</p>
+    ${lives.length ? `<div class="list" style="margin-top:12px">${lives.map(lv => `<button class="row" type="button" data-live="${lv.id}" style="cursor:pointer;text-align:left"><span class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--red)"></span><span class="grow"><b>${esc(lv.body)}</b><small>${new Date(lv.starts_at).toLocaleString("es-PA", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span></button>`).join("")}</div>`
+    : `<div class="msg" style="margin-top:12px"><strong>No hay lives programados por ahora.</strong><br>Activa las notificaciones de nuestras redes para no perderte el próximo.</div>`}
+    <div class="panel"><h3 style="margin-top:0">¿Tienes un comercio?</h3><p style="margin:0 0 10px;color:var(--muted)">Presenta tus productos en nuestro próximo live. Inscríbete en «Comercios» y te contactamos.</p><a class="btn" href="#/comercios">Inscribir mi comercio</a></div></div>`;
+}
+
+// ---------- Comercios ----------
+async function renderMerchants() {
+  $("#view").innerHTML = `<div class="page"><h2>Comercios</h2><p class="lead">Del chino de la esquina a la tienda grande: publica tus ofertas gratis y llega a más clientes.</p>
+    <div class="panel" id="mreg"><h3 style="margin-top:0">Inscribe tu comercio</h3>${API ? `<form class="f" id="mform">
+      <div class="two"><label>Nombre del comercio<input name="name" maxlength="80" required></label><label>Tipo<select name="category" required><option value="">Elige…</option>${["Minisúper / abarrotería", "Restaurante / cafetería", "Ropa y calzado", "Belleza / barbería", "Ferretería", "Tecnología / celulares", "Farmacia", "Hogar y muebles", "Servicios", "Otro"].map(c => `<option>${c}</option>`).join("")}</select></label></div>
+      <div class="two"><label>Lugar<input name="place" maxlength="80" required placeholder="Barrio o centro comercial"></label><label>WhatsApp del comercio<input name="whatsapp" maxlength="20" inputmode="tel" required placeholder="+507 6000-0000"></label></div>
+      <div class="two"><label>Instagram <span class="hint">Opcional</span><input name="instagram" maxlength="40" placeholder="@micomercio"></label><label>Tu nombre<input name="contact" maxlength="40" required></label></div>
+      <span class="err" id="merr"></span><button class="btn red" type="submit">Inscribir mi comercio</button>
+      <p class="hint" style="margin:0;color:var(--muted);font-size:.82rem">Verificamos cada comercio antes de mostrarlo. Es gratis.</p></form>` : `<p style="color:var(--muted)">Muy pronto podrás inscribir tu comercio aquí.</p>`}</div>
+    ${API ? `<div class="acts"><button class="btn" type="button" id="pubcom">Ya estoy inscrito: publicar una oferta</button></div>` : ""}
+    ${store.get("op-chats", []).length ? `<h3>Mis conversaciones</h3><div class="list">${store.get("op-chats", []).map(c => `<button class="row" type="button" data-chat="${c.id}" style="cursor:pointer;text-align:left">${ICON.chat}<span class="grow"><b>${esc(c.name)}</b></span></button>`).join("")}</div>` : ""}
+    ${store.get("op-mkey") ? `<div class="acts"><a class="btn" href="#/bandeja">Bandeja de mi comercio</a></div>` : ""}
+    <h3>Comercios inscritos</h3><div id="mlist" class="list"><p style="color:var(--muted)">${API ? "Cargando…" : "Pronto."}</p></div></div>`;
+  const f = $("#mform");
+  if (f) f.addEventListener("submit", async ev => {
+    ev.preventDefault(); $("#merr").textContent = "";
+    try { await api("/merchants", { method: "POST", body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), device: DEVICE }) }); $("#mreg").innerHTML = `<p class="ok">¡Listo! Revisamos tu comercio y te escribimos por WhatsApp.</p>`; stat("comercio/inscripcion", "Inscripción comercio", true); }
+    catch (e) { $("#merr").textContent = e.message; }
+  });
+  const pc = $("#pubcom"); if (pc) pc.addEventListener("click", () => openPublish({ kind: "comercio" }));
+  if (!API) return;
+  try {
+    const { merchants } = await api("/merchants"); SOC.merchants = merchants;
+    $("#mlist").innerHTML = merchants.length ? merchants.map(m => `<div class="row"><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.category)} · ${esc(m.place)}</small></span>${m.chat ? `<button class="btn pri sm" type="button" data-chat="${m.id}">Chat</button>` : ""}<a class="btn wa sm" href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp</a></div>`).join("") : `<p style="color:var(--muted)">Todavía no hay comercios. ¡Sé el primero!</p>`;
+  } catch (e) { $("#mlist").textContent = e.message; }
+}
+
+// ---------- Viajar (Wepa) ----------
+function renderTravel() {
+  const ex = ["¿Cómo llego a Bocas del Toro?", "Tour a San Blas desde la ciudad", "3 días en Boquete con poco presupuesto", "¿Dónde ver aves cerca de la ciudad?"];
+  $("#view").innerHTML = `<div class="page"><h2>Viajar con Wepa</h2><p class="lead">Tu guía de Panamá con inteligencia artificial: transporte, destinos, presupuesto y contactos locales, en español, inglés y francés.</p>
+    <div class="panel"><a class="btn pri" href="${WEPA_URL}" target="_blank" rel="noopener">${ICON.ext}Abrir Wepa</a>
+    <h3>Pregúntale, por ejemplo</h3><div class="list">${ex.map(x => `<a class="row" href="${WEPA_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${ICON.chat}<span class="grow">${esc(x)}</span></a>`).join("")}</div></div></div>`;
+}
+
+// ---------- administration ----------
+const isAdmin = () => !!sessionStorage.getItem("op-admin");
+async function adminApi(path, opts = {}) { return api(path, { ...opts, headers: { Authorization: "Bearer " + sessionStorage.getItem("op-admin") } }); }
+async function renderAdmin() {
+  if (!API) { $("#view").innerHTML = `<div class="msg" style="margin-top:16px">Configura la API primero.</div>`; return; }
+  if (!isAdmin()) {
+    $("#view").innerHTML = `<div class="page"><h2>Administración</h2><form class="f panel" id="aform"><label>Clave de administración<input type="password" name="t" required autocomplete="current-password"></label><button class="btn pri" type="submit">Entrar</button></form></div>`;
+    $("#aform").addEventListener("submit", e => { e.preventDefault(); sessionStorage.setItem("op-admin", e.target.t.value); renderAdmin(); });
+    return;
+  }
+  let d;
+  try { d = await adminApi("/admin/pending"); } catch (e) { sessionStorage.removeItem("op-admin"); $("#view").innerHTML = `<div class="msg" style="margin-top:16px">${esc(e.message)} <a href="#/admin">Volver</a></div>`; return; }
+  const btns = (what, id) => `<button class="btn sm pri" type="button" data-mod="${what}:${id}:ok">Aprobar</button><button class="btn sm" type="button" data-mod="${what}:${id}:removed">Quitar</button>`;
+  $("#view").innerHTML = `<div class="page"><h2>Administración</h2>
+    <h3>Comercios por verificar (${d.merchants.length})</h3><div class="list">${d.merchants.map(m => `<div class="row"><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.category)} · ${esc(m.place)} · ${esc(m.whatsapp)} · ${esc(m.contact)}${m.instagram ? " · @" + esc(m.instagram) : ""}</small></span>${btns("merchant", m.id)}</div>`).join("") || "<p>Nada pendiente.</p>"}</div>
+    <h3>Comercios activos y su enlace de mensajes</h3><p style="color:var(--muted);font-size:.88rem;margin:0 0 8px">Al aprobar un comercio se crea su enlace privado. Envíaselo por WhatsApp: con él lee y responde los mensajes de los clientes.</p><div class="list" id="amer">Cargando…</div>
+    <h3>Publicaciones por revisar (${d.posts.length})</h3><div class="list">${d.posts.map(p => `<div class="row"><span class="grow"><b>${esc(p.author)}</b> <small style="display:inline">${p.kind}${p.price != null ? " · $" + p.price : ""}${p.place ? " · " + esc(p.place) : ""}</small><br><span style="font-size:.88rem">${esc(p.body)}</span>${p.img ? `<br><img src="${esc(imgUrl(p.img))}" alt="" style="max-width:120px;border-radius:8px">` : ""}</span>${btns("post", p.id)}</div>`).join("") || "<p>Nada pendiente.</p>"}</div>
+    <h3>Comentarios reportados (${d.comments.length})</h3><div class="list">${d.comments.map(c => `<div class="row"><span class="grow"><b>${esc(c.author)}</b> <small style="display:inline">${c.reports} reportes · ${c.status}</small><br>${esc(c.body)}</span>${btns("comment", c.id)}</div>`).join("") || "<p>Nada pendiente.</p>"}</div>
+    <h3>Programar un live</h3><form class="f panel" id="lform">
+      <label>Título<input name="body" maxlength="200" required placeholder="Ofertas de electrodomésticos en vivo"></label>
+      <div class="two"><label>Fecha y hora<input name="when" type="datetime-local" required></label><label>Enlace del live (https)<input name="url" type="url" required></label></div>
+      <div class="two"><label>WhatsApp para pedidos<input name="whatsapp" inputmode="tel"></label><label>IDs de productos <span class="hint">Uno por línea (botón «Copiar ID» en cada oferta)</span><textarea name="ids"></textarea></label></div>
+      <span class="err" id="lerr"></span><button class="btn red" type="submit">Programar</button></form>
+    <p><button class="btn sm" type="button" id="alogout">Salir</button></p></div>`;
+  $$("[data-mod]").forEach(b => b.addEventListener("click", async () => {
+    const [what, id, action] = b.dataset.mod.split(":");
+    try {
+      const r = await adminApi("/admin/moderate", { method: "POST", body: JSON.stringify({ what, id: +id, action }) });
+      if (r.inbox_key) { renderAdmin(); return; }
+      b.closest(".row").remove();
+    } catch (e) { alert(e.message); }
+  }));
+  try {
+    const { merchants } = await adminApi("/admin/merchants");
+    const base = location.origin + location.pathname + "#/m/";
+    $("#amer").innerHTML = merchants.length ? merchants.map(m => {
+      const link = base + m.inbox_key;
+      const msg = `Hola ${m.contact}, ¡${m.name} ya está en Xopa! Este es el enlace privado de tu bandeja de mensajes (no lo compartas): ${link}`;
+      return `<div class="row"><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.whatsapp)} · ${esc(m.contact)}</small></span><button class="btn sm" type="button" data-copy="${esc(link)}">Copiar enlace</button><a class="btn wa sm" href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ""))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar</a></div>`;
+    }).join("") : "<p>Ninguno todavía.</p>";
+  } catch (e) { $("#amer").textContent = e.message; }
+  $("#lform").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target;
+    try { await adminApi("/admin/live", { method: "POST", body: JSON.stringify({ body: f.body.value, url: f.url.value, whatsapp: f.whatsapp.value, starts_at: new Date(f.when.value).getTime(), offer_ids: f.ids.value.split(/\s+/).filter(Boolean) }) }); f.reset(); $("#lerr").textContent = "Live programado."; loadSocial(); }
+    catch (er) { $("#lerr").textContent = er.message; }
+  });
+  $("#alogout").addEventListener("click", () => { sessionStorage.removeItem("op-admin"); location.hash = "#/"; });
+}
+
+
+// ---------- messagerie : chat dans l'app (WhatsApp reste toujours proposé) ----------
+let chatTimer = null;
+const bubbles = (msgs, mineIsMerchant) => msgs.length ? msgs.map(m => `<div class="bub${(!!m.from_merchant) === mineIsMerchant ? " me" : ""}">${esc(m.body)}<small>${esc(m.author)} · ${ago(m.created)}</small></div>`).join("") : `<p style="color:var(--muted);font-size:.9rem;margin:auto">Escribe el primer mensaje.</p>`;
+function chatForm(id) { return `<form class="cform" id="${id}"><label class="sr" for="${id}-t">Mensaje</label><input id="${id}-t" maxlength="1000" placeholder="Escribe un mensaje…" required autocomplete="off"><button class="btn pri" type="submit">Enviar</button></form><p style="margin:4px 0 0"><span class="err" id="${id}-e" style="color:var(--red);font-size:.85rem"></span></p>`; }
+function stopChat() { clearInterval(chatTimer); chatTimer = null; }
+sheet.addEventListener("close", stopChat);
+
+async function openChat(m) {
+  const wa = m.whatsapp ? `https://wa.me/${String(m.whatsapp).replace(/\D/g, "")}` : "";
+  openSheet(m.name, `<p style="color:var(--muted);font-size:.86rem;margin:0 0 8px">Chatea aquí con el comercio${wa ? " o, si prefieres, escríbele por WhatsApp" : ""}. El comercio responde cuando revisa su bandeja.</p>
+    <div class="thread" id="thr">Cargando…</div>${chatForm("chf")}
+    ${wa ? `<div class="acts"><a class="btn wa sm" href="${wa}" target="_blank" rel="noopener">${ICON.wa}Abrir WhatsApp</a></div>` : ""}`);
+  const chats = store.get("op-chats", []).filter(c => c.id !== m.id); chats.unshift({ id: m.id, name: m.name, whatsapp: m.whatsapp }); store.set("op-chats", chats.slice(0, 30));
+  const load = async () => {
+    try { const { messages } = await api(`/chat/thread?merchant_id=${m.id}&device=${DEVICE}`); const t = $("#thr"); if (!t) return stopChat(); const end = t.scrollTop + t.clientHeight >= t.scrollHeight - 20; t.innerHTML = bubbles(messages, false); if (end) t.scrollTop = t.scrollHeight; }
+    catch (e) { const t = $("#thr"); if (t) t.textContent = e.message; }
+  };
+  await load(); $("#thr").scrollTop = 1e9; stopChat(); chatTimer = setInterval(load, 6000);
+  $("#chf").onsubmit = async ev => {
+    ev.preventDefault(); const name = await askName(); if (!name) return;
+    const i = $("#chf-t"); const body = i.value.trim(); if (!body) return;
+    try { await api("/chat/send", { method: "POST", body: JSON.stringify({ merchant_id: m.id, device: DEVICE, author: name, body }) }); i.value = ""; $("#chf-e").textContent = ""; await load(); $("#thr").scrollTop = 1e9; stat("chat/enviar", "Mensaje a comercio", true); }
+    catch (e) { $("#chf-e").textContent = e.message; }
+  };
+}
+
+// bandeja del comercio (enlace privado #/m/<clave>)
+let inboxTimer = null;
+async function mApi(path, opts = {}) { return api(path, { ...opts, headers: { Authorization: "Bearer " + store.get("op-mkey", "") } }); }
+async function renderInbox() {
+  clearInterval(inboxTimer);
+  if (!API || !store.get("op-mkey")) { $("#view").innerHTML = `<div class="msg" style="margin-top:16px">Abre el enlace privado que te enviamos por WhatsApp para ver tu bandeja.</div>`; return; }
+  const paint = async () => {
+    if (!location.hash.startsWith("#/bandeja")) return clearInterval(inboxTimer);
+    try {
+      const d = await mApi("/m/inbox");
+      $("#view").innerHTML = `<div class="page"><h2>Bandeja de ${esc(d.merchant.name)}</h2><p class="lead">Los mensajes de tus clientes en Xopa. Esta página se actualiza sola. Guárdala en tus favoritos o instala la app.</p>
+        <div class="list" style="margin-top:12px">${d.conversations.length ? d.conversations.map(c => `<button class="row" type="button" data-conv="${esc(c.device)}" data-name="${esc(c.author || "Cliente")}" style="cursor:pointer;text-align:left">${ICON.chat}<span class="grow"><b>${esc(c.author || "Cliente")}</b> ${c.unread ? `<span class="badge">${c.unread}</span>` : ""}<small>${esc((c.preview || "").slice(0, 70))} · ${ago(c.last)}</small></span></button>`).join("") : `<p style="color:var(--muted)">Todavía no tienes mensajes.</p>`}</div>
+        <p style="margin-top:20px"><button class="btn sm" type="button" id="mout">Cerrar sesión en este teléfono</button></p></div>`;
+      $$("[data-conv]").forEach(b => b.addEventListener("click", () => openConv(b.dataset.conv, b.dataset.name)));
+      $("#mout").addEventListener("click", () => { store.set("op-mkey", ""); location.hash = "#/comercios"; });
+    } catch (e) { $("#view").innerHTML = `<div class="msg" style="margin-top:16px">${esc(e.message)}</div>`; clearInterval(inboxTimer); }
+  };
+  await paint(); inboxTimer = setInterval(() => { if (!sheet.open) paint(); }, 15000);
+}
+async function openConv(device, name) {
+  openSheet(name, `<div class="thread" id="thr">Cargando…</div>${chatForm("mrf")}`);
+  const load = async () => {
+    try { const { messages } = await mApi("/m/thread?device=" + device); const t = $("#thr"); if (!t) return stopChat(); const end = t.scrollTop + t.clientHeight >= t.scrollHeight - 20; t.innerHTML = bubbles(messages, true); if (end) t.scrollTop = t.scrollHeight; }
+    catch (e) { const t = $("#thr"); if (t) t.textContent = e.message; }
+  };
+  await load(); $("#thr").scrollTop = 1e9; stopChat(); chatTimer = setInterval(load, 6000);
+  $("#mrf").onsubmit = async ev => {
+    ev.preventDefault(); const i = $("#mrf-t"); const body = i.value.trim(); if (!body) return;
+    try { await mApi("/m/send", { method: "POST", body: JSON.stringify({ device, body }) }); i.value = ""; await load(); $("#thr").scrollTop = 1e9; }
+    catch (e) { $("#mrf-e").textContent = e.message; }
+  };
+}
+
+// ---------- installation ----------
+let deferred = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("#install").hidden = false; });
+$("#install").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#install").hidden = true; });
+addEventListener("appinstalled", () => stat("instalada", "App instalada", true));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+load();
+</script>
+</body>
+</html>
