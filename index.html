@@ -215,7 +215,7 @@
 <script>
 // ---------- réglages ----------
 // Adresse de ton API Cloudflare (sans / final). Vide = la communauté est désactivée, le site marche quand même.
-const API = "https://monitored-beginning-ricky-vitamins.trycloudflare.com";
+const API = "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";
 const WEPA_URL = "https://mipty507.github.io";
 // Les offres sont mises à jour chaque nuit par ton script dans l'ancien dépôt : on les lit là-bas, rien à changer dans le script.
 const DATA_URL = "https://gvigier1.github.io/ofertaspanama/ofertas.json";
@@ -252,7 +252,8 @@ function flushStats() { if (!window.goatcounter || !window.goatcounter.count) { 
 
 async function api(path, opts = {}) {
   if (!API) throw new Error("La comunidad todavía no está activada.");
-  const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
+  const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } })
+    .catch(() => { throw new Error("No se pudo conectar con el servidor de Xopa. Intenta de nuevo en un momento."); });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || "No se pudo conectar. Intenta de nuevo.");
   return data;
@@ -354,10 +355,25 @@ function postCard(p) {
 }
 
 // ---------- filtres ----------
+// recherche sans IA : comprend « menos de 500 », ignore les petits mots, accepte refri / nevera, etc.
+const STOP = new Set("a al algo alguna alguno barata barato baratas baratos bueno buena busco buscando comprar con de del el en entre es esta este hasta la las lo los mas me menos mi mis necesito o para por precio que quiero se sin su un una unos unas y ya dolares dolar usd balboas".split(" "));
+const SYN = { refri: "refrigerador", nevera: "refrigerador", heladera: "refrigerador", refrigeradora: "refrigerador", celu: "celular", telefono: "celular", movil: "celular", tele: "televisor", tv: "televisor", compu: "laptop", portatil: "laptop", lavarropa: "lavadora", aire: "aire", ac: "aire", micro: "microondas" };
+const stem = w => { w = raiz(w); return w.length > 5 ? w.replace(/[ao]$/, "") : w; };
+function parseQuery(q) {
+  const f = fold(q);
+  let max = null, min = null, m;
+  if ((m = f.match(/(?:menos de|menor a|maximo|max|hasta|bajo|<)\s*\$?\s*(\d+(?:[.,]\d+)?)/))) max = +m[1].replace(",", ".");
+  if ((m = f.match(/(?:mas de|mayor a|minimo|desde|>)\s*\$?\s*(\d+(?:[.,]\d+)?)/))) min = +m[1].replace(",", ".");
+  if (max == null && (m = f.match(/\$\s*(\d+(?:[.,]\d+)?)/))) max = +m[1].replace(",", ".");
+  const words = f.replace(/[^a-z0-9ñ ]+/g, " ").split(/\s+/).filter(w => w && !STOP.has(w) && !/^\d+([.,]\d+)?$/.test(w)).map(w => stem(SYN[w] || w));
+  return { words, max, min };
+}
+
 function lista() {
-  const words = fold(st.q).split(/\s+/).filter(Boolean).map(raiz);
+  const pq = parseQuery(st.q);
+  const words = pq.words;
   const aiSet = st.ai && st.ai.q === st.q && st.ai.cands ? new Set(st.ai.cands) : null;
-  let xs = DATA.ofertas.filter(o => (st.perm || !o.perm || (aiSet && aiSet.has(o.id))) && (st.tienda === "Todas" || o.s === st.tienda) && (aiSet ? aiSet.has(o.id) : words.every(w => o._h.includes(w))));
+  let xs = DATA.ofertas.filter(o => (st.perm || !o.perm || (aiSet && aiSet.has(o.id))) && (st.tienda === "Todas" || o.s === st.tienda) && (aiSet ? aiSet.has(o.id) : words.every(w => o._h.includes(w)) && (pq.max == null || o.p <= pq.max) && (pq.min == null || o.p >= pq.min)));
   const porTipo = new Map();
   for (const o of xs) porTipo.set(o.t, (porTipo.get(o.t) || 0) + 1);
   if (st.tipo !== "Todas" && st.tipo !== "Comunidad" && st.tipo !== "Selecciones") xs = xs.filter(o => o.t === st.tipo);
@@ -671,9 +687,10 @@ function openPublish(opt = {}) {
     ev.preventDefault();
     const btn = $("button[type=submit]", f); btn.disabled = true; $("#perr").textContent = "";
     try {
+      const d = Object.fromEntries(new FormData(f)); delete d.foto;
+      if (d.kind === "comercio" && d.price_before && +d.price_before <= +d.price) throw new Error("El «precio antes» debe ser mayor que el precio de oferta.");
       let img = null;
       if (f.foto.files[0]) img = (await uploadPhoto(f.foto.files[0])).img;
-      const d = Object.fromEntries(new FormData(f)); delete d.foto;
       if (f.kind.value !== "comercio") store.set("op-name", d.author);
       await api("/posts", { method: "POST", body: JSON.stringify({ ...d, img, device: DEVICE }) });
       $("#sheet-b").innerHTML = `<p class="ok">¡Gracias! Tu publicación está en revisión y aparecerá pronto.</p>`;
@@ -688,7 +705,8 @@ async function uploadPhoto(file) {
   const c = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
-  const r = await fetch(API + "/upload", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
+  const r = await fetch(API + "/upload", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob })
+    .catch(() => { throw new Error("No se pudo subir la foto: el servidor no responde."); });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || "No se pudo subir la foto.");
   return data;
