@@ -185,6 +185,8 @@
   footer p { margin: 0 0 6px; }
   @media (max-width: 520px) { .brand { font-size: 1.25rem; } .top .btn.pub { display: none; } .sbox .btn span { display: none; } .sbox .btn { padding: 0 13px; } .cb { padding: 8px 9px 9px; } }
 
+  [hidden] { display: none !important; }
+  .row { flex-wrap: wrap; }
   /* ===== Xopa v2 : finitions visuelles ===== */
   :root { --bg: #F6F7F9; --line: #E7EAF0; --ink: #111827; --muted: #5B6474; --blue: #0B5ED7; --red: #E11D48; --red-soft: #FFE4EA; --blue-soft: #EAF2FF; --r: 16px; --shadow: 0 1px 2px rgba(17,24,39,.05), 0 4px 14px rgba(17,24,39,.06); }
   body::before { height: 3px; }
@@ -817,12 +819,143 @@ async function renderMerchants() {
   } catch (e) { $("#mlist").textContent = e.message; }
 }
 
-// ---------- Viajar (Wepa) ----------
+// ---------- Viajar : botes compartidos + Wepa ----------
+const PLACES = ["Panamá Pacífico", "Vista Alegre", "Arraiján", "La Chorrera", "Vacamonte", "Albrook", "Obarrio", "Marbella", "Bella Vista", "El Cangrejo", "Costa del Este", "Punta Pacífica", "San Francisco", "Clayton", "Ciudad del Saber", "Casco Viejo", "Tocumen (aeropuerto)", "Brisas del Golf", "Condado del Rey", "Colón", "Coronado", "Penonomé", "Santiago", "Chitré", "David", "Boquete", "Bocas del Toro", "El Valle de Antón", "Pedasí"];
+const DAYN = ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const daysLabel = d => d === "12345" ? "Lun a Vie" : d === "1234567" ? "Todos los días" : d === "67" ? "Fines de semana" : [...d].map(x => DAYN[x]).join(", ");
+const whenLabel = r => r.days ? `${daysLabel(r.days)} · ${r.time}` : new Date(r.depart_at).toLocaleString("es-PA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const waLink = (n, txt) => `https://wa.me/${String(n).replace(/\D/g, "")}${txt ? "?text=" + encodeURIComponent(txt) : ""}`;
+const RIDES = { list: [], mine: null };
+
 function renderTravel() {
-  const ex = ["¿Cómo llego a Bocas del Toro?", "Tour a San Blas desde la ciudad", "3 días en Boquete con poco presupuesto", "¿Dónde ver aves cerca de la ciudad?"];
-  $("#view").innerHTML = `<div class="page"><h2>Viajar con Wepa</h2><p class="lead">Tu guía de Panamá con inteligencia artificial: transporte, destinos, presupuesto y contactos locales, en español, inglés y francés.</p>
-    <div class="panel"><a class="btn pri" href="${WEPA_URL}" target="_blank" rel="noopener">${ICON.ext}Abrir Wepa</a>
-    <h3>Pregúntale, por ejemplo</h3><div class="list">${ex.map(x => `<a class="row" href="${WEPA_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${ICON.chat}<span class="grow">${esc(x)}</span></a>`).join("")}</div></div></div>`;
+  st.vtab = st.vtab || "botes";
+  const seg = `<div class="chips" role="tablist" aria-label="Viajar" style="padding-top:12px">
+    <button class="chip" type="button" role="tab" data-vt="botes" aria-pressed="${st.vtab === "botes"}">Botes compartidos</button>
+    <button class="chip" type="button" role="tab" data-vt="wepa" aria-pressed="${st.vtab === "wepa"}">Guía de viaje Wepa</button></div>`;
+  if (st.vtab === "wepa") {
+    const ex = ["¿Cómo llego a Bocas del Toro?", "Tour a San Blas desde la ciudad", "3 días en Boquete con poco presupuesto", "¿Dónde ver aves cerca de la ciudad?"];
+    $("#view").innerHTML = `<div class="page">${seg}<h2>Viajar con Wepa</h2><p class="lead">Tu guía de Panamá con inteligencia artificial: transporte, destinos, presupuesto y contactos locales, en español, inglés y francés.</p>
+      <div class="panel"><a class="btn pri" href="${WEPA_URL}" target="_blank" rel="noopener">${ICON.ext}Abrir Wepa</a>
+      <h3>Pregúntale, por ejemplo</h3><div class="list">${ex.map(x => `<a class="row" href="${WEPA_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${ICON.chat}<span class="grow">${esc(x)}</span></a>`).join("")}</div></div></div>`;
+  } else {
+    const f = st.rf || (st.rf = { from: "", to: "", when: "todos" });
+    $("#view").innerHTML = `<div class="page">${seg}<h2>Botes compartidos</h2>
+      <p class="lead">¿Vas al trabajo en carro? Lleva a alguien que va por tu ruta y compartan la gasolina y el peaje. Sin fines de lucro: el aporte máximo es de $25 por asiento.</p>
+      <div class="acts">${API ? `<button class="btn red" type="button" id="offer">Ofrecer un bote</button><button class="btn" type="button" id="mine">Mis botes</button>` : ""}</div>
+      <datalist id="places">${PLACES.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+      <form class="f panel" id="rsearch" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:end">
+        <label>Desde<input name="from" list="places" value="${esc(f.from)}" placeholder="Ej.: Panamá Pacífico"></label>
+        <label>Hacia<input name="to" list="places" value="${esc(f.to)}" placeholder="Ej.: Obarrio"></label>
+        <label>Cuándo<select name="when">${[["todos", "Todos"], ["hoy", "Hoy"], ["manana", "Mañana"], ["diario", "Diarios (ida al trabajo)"]].map(([v, l]) => `<option value="${v}"${f.when === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      </form>
+      <div id="rlist" class="list">${API ? "Cargando…" : `<p style="color:var(--muted)">Muy pronto.</p>`}</div>
+      <div class="panel" style="font-size:.86rem;color:var(--muted)"><b style="color:var(--ink)">Viaja seguro.</b> Conoce el nombre y el carro antes de subir, comparte tu viaje con alguien de confianza y queda en lugares públicos. Xopa no es un servicio de transporte: solo conecta a personas que comparten gastos de un trayecto que el conductor iba a hacer de todos modos.</div></div>`;
+    const rs = $("#rsearch");
+    rs.addEventListener("input", () => { st.rf = Object.fromEntries(new FormData(rs)); paintRides(); });
+    rs.addEventListener("submit", e => e.preventDefault());
+    if ($("#offer")) { $("#offer").addEventListener("click", openOfferRide); $("#mine").addEventListener("click", openMyRides); }
+    if (API) loadRides();
+  }
+  $$("[data-vt]").forEach(b => b.addEventListener("click", () => { st.vtab = b.dataset.vt; renderTravel(); }));
+}
+
+async function loadRides() {
+  try { RIDES.list = (await api("/rides")).rides || []; paintRides(); }
+  catch (e) { const l = $("#rlist"); if (l) l.textContent = e.message; }
+}
+
+function paintRides() {
+  const l = $("#rlist"); if (!l) return;
+  const f = st.rf || {}, from = fold(f.from), to = fold(f.to);
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const dayStart = f.when === "manana" ? +d0 + 86400_000 : +d0;
+  const xs = RIDES.list.filter(r => (!from || fold(r.origin).includes(from)) && (!to || fold(r.destination).includes(to))
+    && (f.when === "diario" ? !!r.days : f.when === "hoy" || f.when === "manana" ? (r.days ? r.days.includes(String(((new Date(dayStart).getDay() + 6) % 7) + 1)) : r.depart_at >= dayStart && r.depart_at < dayStart + 86400_000) : true));
+  l.innerHTML = xs.length ? xs.map(r => `<div class="row" style="align-items:flex-start;flex-direction:column;gap:6px">
+      <b style="font-size:1rem">${esc(r.origin)} → ${esc(r.destination)}</b>
+      <span style="font-size:.88rem">${esc(whenLabel(r))}</span>
+      <span style="font-size:.86rem;color:var(--muted)">${r.free > 0 ? `${r.free} asiento${r.free > 1 ? "s" : ""} libre${r.free > 1 ? "s" : ""}` : "Completo"} · ${r.contribution > 0 ? money(r.contribution) + " por asiento" : "Gratis"} · ${esc(r.driver)}</span>
+      ${r.notes ? `<span style="font-size:.84rem">${esc(r.notes)}</span>` : ""}
+      <span class="acts" style="margin:4px 0 0"><button class="btn pri sm" type="button" data-book="${r.id}" ${r.free > 0 ? "" : "disabled"}>Pedir asiento</button><button class="btn sm" type="button" data-rreport="${r.id}">Reportar</button></span></div>`).join("")
+    : `<p style="color:var(--muted)">No hay botes para esta búsqueda todavía. ${API ? "¿Haces este trayecto? Ofrece el tuyo y otros te encontrarán." : ""}</p>`;
+  $$("[data-book]", l).forEach(b => b.addEventListener("click", () => openBook(RIDES.list.find(r => String(r.id) === b.dataset.book))));
+  $$("[data-rreport]", l).forEach(b => b.addEventListener("click", async () => { if (!confirm("¿Reportar este bote como sospechoso o falso?")) return; try { await api("/rides/report", { method: "POST", body: JSON.stringify({ id: +b.dataset.rreport }) }); b.textContent = "Reportado"; b.disabled = true; } catch {} }));
+}
+
+function openOfferRide() {
+  const me = store.get("op-rider", {});
+  openSheet("Ofrecer un bote", `<form class="f" id="oform">
+    <div class="two"><label>Desde<input name="origin" list="places" required maxlength="80" value="${esc(me.origin || "")}"></label><label>Hacia<input name="destination" list="places" required maxlength="80" value="${esc(me.destination || "")}"></label></div>
+    <label>¿Cuándo?<select name="kind"><option value="diario">Todos los días (ida al trabajo)</option><option value="una">Una sola vez</option></select></label>
+    <fieldset class="dd" style="border:0;padding:0;margin:0"><legend style="font-size:.88rem;font-weight:600;margin-bottom:6px">Días</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label style="display:inline-flex;gap:4px;align-items:center;font-weight:400"><input type="checkbox" name="d${d}" style="min-height:auto;width:auto"${d <= 5 ? " checked" : ""}>${DAYN[d]}</label>`).join("")}</div></fieldset>
+    <div class="two"><label class="tt">Hora de salida<input name="time" type="time" value="07:00"></label><label class="dt" hidden>Fecha y hora<input name="when" type="datetime-local"></label>
+      <label>Asientos libres<select name="seats">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 3 ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>
+    <label>Aporte por asiento ($) <span class="hint">Solo para compartir gasolina y peaje. Máximo $25. Pon 0 si es gratis.</span><input name="contribution" type="number" min="0" max="25" step="0.25" value="3" required inputmode="decimal"></label>
+    <div class="two"><label>Tu nombre<input name="driver" required maxlength="40" value="${esc(me.driver || store.get("op-name", ""))}"></label><label>Tu WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" value="${esc(me.whatsapp || "")}" placeholder="+507 6000-0000"></label></div>
+    <label>Notas <span class="hint">Opcional: punto de encuentro, modelo y color del carro…</span><input name="notes" maxlength="300"></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="ok" required style="min-height:auto;width:auto;margin-top:4px">Hago este trayecto de todos modos y solo comparto los gastos. No es un servicio de taxi.</label>
+    <p class="hint" style="margin:0;color:var(--muted);font-size:.82rem">Tu WhatsApp solo se muestra a los pasajeros que aceptes.</p>
+    <span class="err" id="oerr"></span><button class="btn red" type="submit">Publicar mi bote</button></form>`);
+  const f = $("#oform");
+  const sync = () => { const una = f.kind.value === "una"; $(".dd", f).hidden = una; $(".tt", f).hidden = una; $(".dt", f).hidden = !una; f.when.required = una; };
+  f.kind.addEventListener("change", sync); sync();
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); $("#oerr").textContent = "";
+    const una = f.kind.value === "una";
+    const days = una ? null : [1, 2, 3, 4, 5, 6, 7].filter(d => f["d" + d].checked).join("");
+    if (!una && !days) { $("#oerr").textContent = "Elige al menos un día."; return; }
+    const d = { device: DEVICE, driver: f.driver.value, whatsapp: f.whatsapp.value, origin: f.origin.value, destination: f.destination.value, seats: +f.seats.value, contribution: +f.contribution.value, notes: f.notes.value, days, time: una ? null : f.time.value, depart_at: una ? new Date(f.when.value).getTime() : null };
+    try {
+      await api("/rides", { method: "POST", body: JSON.stringify(d) });
+      store.set("op-rider", { driver: d.driver, whatsapp: d.whatsapp, origin: d.origin, destination: d.destination });
+      $("#sheet-b").innerHTML = `<p class="ok">¡Tu bote está publicado! Cuando alguien pida un asiento, lo verás en «Mis botes».</p>`;
+      stat("bote/publicar", "Bote publicado", true); loadRides();
+    } catch (er) { $("#oerr").textContent = er.message; }
+  });
+}
+
+function openBook(r) {
+  if (!r) return;
+  const me = store.get("op-rider", {});
+  openSheet("Pedir asiento", `<p style="margin:0 0 4px;font:700 1.05rem var(--display)">${esc(r.origin)} → ${esc(r.destination)}</p>
+    <p style="margin:0 0 12px;color:var(--muted)">${esc(whenLabel(r))} · ${r.contribution > 0 ? money(r.contribution) + " por asiento" : "Gratis"} · ${esc(r.driver)}</p>
+    <form class="f" id="bform"><div class="two"><label>Tu nombre<input name="name" required maxlength="40" value="${esc(me.driver || store.get("op-name", ""))}"></label><label>Tu WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" value="${esc(me.whatsapp || "")}"></label></div>
+    <label>Asientos<select name="seats">${Array.from({ length: Math.min(r.free, 6) }, (_, i) => `<option>${i + 1}</option>`).join("")}</select></label>
+    <p class="hint" style="margin:0;color:var(--muted);font-size:.82rem">${esc(r.driver)} recibe tu nombre y tu WhatsApp. Cuando acepte, verás su WhatsApp en «Mis botes» para coordinar el punto de encuentro.</p>
+    <span class="err" id="berr"></span><button class="btn pri" type="submit">Enviar solicitud</button></form>`);
+  $("#bform").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target; $("#berr").textContent = "";
+    try {
+      await api("/rides/book", { method: "POST", body: JSON.stringify({ device: DEVICE, ride_id: r.id, name: f.name.value, whatsapp: f.whatsapp.value, seats: +f.seats.value }) });
+      store.set("op-rider", { ...me, driver: f.name.value, whatsapp: f.whatsapp.value });
+      $("#sheet-b").innerHTML = `<p class="ok">¡Solicitud enviada! Revisa «Mis botes» para ver si ${esc(r.driver)} te aceptó.</p>`;
+      stat("bote/pedir", "Asiento pedido", true);
+    } catch (er) { $("#berr").textContent = er.message; }
+  });
+}
+
+async function openMyRides() {
+  openSheet("Mis botes", "Cargando…");
+  let d;
+  try { d = await api("/rides/mine?device=" + DEVICE); } catch (e) { $("#sheet-b").textContent = e.message; return; }
+  const st2 = { pending: "Esperando respuesta", accepted: "Aceptado", declined: "No aceptado" };
+  $("#sheet-b").innerHTML = `<h3 style="font:700 1rem var(--display);margin:4px 0 8px">Como conductor</h3>
+    ${d.driving.length ? d.driving.map(r => {
+      const reqs = d.requests.filter(q => q.ride_id === r.id);
+      return `<div class="panel" style="margin:8px 0"><b>${esc(r.origin)} → ${esc(r.destination)}</b><br><small style="color:var(--muted)">${esc(whenLabel(r))} · ${r.free} de ${r.seats} asientos libres</small>
+        ${reqs.length ? reqs.map(q => `<div class="row" style="margin-top:8px"><span class="grow"><b>${esc(q.name)}</b><small>${q.seats} asiento${q.seats > 1 ? "s" : ""} · ${st2[q.status]}</small></span>
+          ${q.status === "pending" ? `<button class="btn pri sm" type="button" data-ans="${q.id}:accept">Aceptar</button><button class="btn sm" type="button" data-ans="${q.id}:decline">No</button>` : `<a class="btn wa sm" href="${waLink(q.whatsapp, `Hola ${q.name}, soy ${store.get("op-rider", {}).driver || ""} de Xopa, tu bote ${r.origin} → ${r.destination}.`)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`).join("") : `<p style="color:var(--muted);font-size:.86rem;margin:8px 0 0">Todavía no hay solicitudes.</p>`}
+        <p style="margin:10px 0 0"><button class="btn sm" type="button" data-rcancel="${r.id}">Cancelar este bote</button></p></div>`;
+    }).join("") : `<p style="color:var(--muted)">No ofreces ningún bote.</p>`}
+    <h3 style="font:700 1rem var(--display);margin:16px 0 8px">Como pasajero</h3>
+    ${d.riding.length ? d.riding.map(b => `<div class="row" style="margin:8px 0"><span class="grow"><b>${esc(b.origin)} → ${esc(b.destination)}</b><small>${esc(whenLabel(b))} · ${esc(b.driver)} · ${b.ride_status !== "ok" ? "Bote cancelado" : st2[b.status] || b.status}</small></span>
+        ${b.whatsapp && b.ride_status === "ok" ? `<a class="btn wa sm" href="${waLink(b.whatsapp, `Hola ${b.driver}, te escribo por el bote ${b.origin} → ${b.destination} de Xopa.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+        ${b.status !== "declined" ? `<button class="btn sm" type="button" data-leave="${b.id}">Cancelar</button>` : ""}</div>`).join("") : `<p style="color:var(--muted)">No has pedido ningún asiento.</p>`}`;
+  const act = async (path, body) => { try { await api(path, { method: "POST", body: JSON.stringify({ device: DEVICE, ...body }) }); openMyRides(); loadRides(); } catch (e) { alert(e.message); } };
+  $$("[data-ans]").forEach(b => b.addEventListener("click", () => { const [id, action] = b.dataset.ans.split(":"); act("/rides/answer", { booking_id: +id, action }); }));
+  $$("[data-rcancel]").forEach(b => b.addEventListener("click", () => { if (confirm("¿Cancelar este bote? Los pasajeros ya no lo verán.")) act("/rides/cancel", { id: +b.dataset.rcancel }); }));
+  $$("[data-leave]").forEach(b => b.addEventListener("click", () => act("/rides/leave", { booking_id: +b.dataset.leave })));
 }
 
 // ---------- administration ----------
@@ -841,6 +974,7 @@ async function renderAdmin() {
   $("#view").innerHTML = `<div class="page"><h2>Administración</h2>
     <h3>Comercios por verificar (${d.merchants.length})</h3><div class="list">${d.merchants.map(m => `<div class="row"><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.category)} · ${esc(m.place)} · ${esc(m.whatsapp)} · ${esc(m.contact)}${m.instagram ? " · @" + esc(m.instagram) : ""}</small></span>${btns("merchant", m.id)}</div>`).join("") || "<p>Nada pendiente.</p>"}</div>
     <h3>Comercios activos y su enlace de mensajes</h3><p style="color:var(--muted);font-size:.88rem;margin:0 0 8px">Al aprobar un comercio se crea su enlace privado. Envíaselo por WhatsApp: con él lee y responde los mensajes de los clientes.</p><div class="list" id="amer">Cargando…</div>
+    <h3>Botes compartidos</h3><div class="list" id="arides">Cargando…</div>
     <h3>Publicaciones por revisar (${d.posts.length})</h3><div class="list">${d.posts.map(p => `<div class="row"><span class="grow"><b>${esc(p.author)}</b> <small style="display:inline">${p.kind}${p.price != null ? " · $" + p.price : ""}${p.place ? " · " + esc(p.place) : ""}</small><br><span style="font-size:.88rem">${esc(p.body)}</span>${p.img ? `<br><img src="${esc(imgUrl(p.img))}" alt="" style="max-width:120px;border-radius:8px">` : ""}</span>${btns("post", p.id)}</div>`).join("") || "<p>Nada pendiente.</p>"}</div>
     <h3>Comentarios reportados (${d.comments.length})</h3><div class="list">${d.comments.map(c => `<div class="row"><span class="grow"><b>${esc(c.author)}</b> <small style="display:inline">${c.reports} reportes · ${c.status}</small><br>${esc(c.body)}</span>${btns("comment", c.id)}</div>`).join("") || "<p>Nada pendiente.</p>"}</div>
     <h3>Programar un live</h3><form class="f panel" id="lform">
@@ -866,6 +1000,11 @@ async function renderAdmin() {
       return `<div class="row"><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.whatsapp)} · ${esc(m.contact)}</small></span><button class="btn sm" type="button" data-copy="${esc(link)}">Copiar enlace</button><a class="btn wa sm" href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ""))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar</a></div>`;
     }).join("") : "<p>Ninguno todavía.</p>";
   } catch (e) { $("#amer").textContent = e.message; }
+  try {
+    const { rides } = await adminApi("/admin/rides");
+    $("#arides").innerHTML = rides.length ? rides.map(r => `<div class="row"><span class="grow"><b>${esc(r.origin)} → ${esc(r.destination)}</b><small>${esc(r.driver)} · ${esc(r.whatsapp)} · ${r.days ? esc(daysLabel(r.days) + " " + r.time) : new Date(r.depart_at).toLocaleString("es-PA")} · $${r.contribution} · ${r.reports} reportes · ${r.status}</small></span>${r.status === "ok" ? `<button class="btn sm" type="button" data-mod="ride:${r.id}:removed">Quitar</button>` : `<button class="btn sm pri" type="button" data-mod="ride:${r.id}:ok">Restaurar</button>`}</div>`).join("") : "<p>Ninguno todavía.</p>";
+    $$("#arides [data-mod]").forEach(b => b.addEventListener("click", async () => { const [what, id, action] = b.dataset.mod.split(":"); try { await adminApi("/admin/moderate", { method: "POST", body: JSON.stringify({ what, id: +id, action }) }); renderAdmin(); } catch (e) { alert(e.message); } }));
+  } catch (e) { $("#arides").textContent = e.message; }
   $("#lform").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
     try { await adminApi("/admin/live", { method: "POST", body: JSON.stringify({ body: f.body.value, url: f.url.value, whatsapp: f.whatsapp.value, starts_at: new Date(f.when.value).getTime(), offer_ids: f.ids.value.split(/\s+/).filter(Boolean) }) }); f.reset(); $("#lerr").textContent = "Live programado."; loadSocial(); }
