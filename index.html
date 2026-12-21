@@ -225,6 +225,7 @@
   .sbox { background: #fff; border-radius: 18px; padding: 6px; box-shadow: 0 12px 30px rgba(120,20,0,.22); }
   .sbox input { border: 0; box-shadow: none; padding: 10px 12px 10px 42px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6B80' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center / 20px; font-size: .98rem; }
   .sbox input:focus { box-shadow: none; outline: none; }
+  .sbox input { color: var(--ink); }
   .sbox:focus-within { outline: 3px solid rgba(255,255,255,.7); outline-offset: 2px; }
   .sbox .btn { border-radius: 14px; background: var(--grad); border: 0; box-shadow: none; }
   .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
@@ -291,6 +292,20 @@
   dialog { border-radius: 24px; }
   .f input, .f select, .f textarea { border-radius: 14px; background: var(--soft); border-color: transparent; }
   .f input:focus, .f select:focus, .f textarea:focus { background: #fff; border-color: var(--coral); outline: none; box-shadow: 0 0 0 4px rgba(255,77,77,.12); }
+  .minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+  .mini-card { display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: var(--r); background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: transform .15s ease, box-shadow .15s ease; }
+  .mini-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .mini-card b { display: block; font-size: 1.05rem; } .mini-card small { display: block; color: var(--muted); font-size: .8rem; }
+  .mi { width: 46px; height: 46px; border-radius: 16px; background: var(--soft); display: grid; place-items: center; flex: none; }
+  .mi svg { width: 24px; height: 24px; }
+  .hint-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; margin: 12px 0 0; border-radius: var(--r); background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
+  .hint-card > span:nth-child(2) { flex: 1; min-width: 0; } .hint-card b { display: block; } .hint-card small { color: var(--muted); }
+  .hint-card > svg { width: 18px; height: 18px; color: var(--muted); }
+  .mini-bar { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .mini-bar b { flex: 1; text-align: center; font-size: 1.05rem; }
+  .mini-bar .btn svg { width: 16px; height: 16px; }
+  .mini-frame { display: block; width: 100%; height: calc(100vh - 150px - env(safe-area-inset-bottom)); border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+  body.mini footer { display: none; }
 </style>
 </head>
 <body>
@@ -311,7 +326,7 @@
 
 <nav class="tabs" aria-label="Secciones"><div class="in">
   <a href="#/" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Ofertas</a>
-  <a href="#/vivo" data-tab="vivo" id="tab-vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>En vivo</a>
+  <a href="#/precios" data-tab="precios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Precios</a>
   <a href="#/publicar" class="plus" aria-label="Publicar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
   <a href="#/comercios" data-tab="comercios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>Comercios</a>
   <a href="#/viajar" data-tab="viajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Viajar</a>
@@ -329,6 +344,12 @@ const WEPA_URL = "https://mipty507.github.io";
 const LIVE_ON = false;
 // Les botes (covoiturage) sont masqués pour le moment : passe à true pour les réactiver.
 const BOTES_ON = false;
+// Les trois comparateurs de prix, intégrés comme « mini-apps » de Xopa
+const MINI = {
+  super: { name: "SúperPrecios", url: "https://gvigier1.github.io/superprecios/", color: "var(--sea)", what: "Canasta básica", link: id => "#p/" + id },
+  farma: { name: "FarmaPrecios", url: "https://gvigier1.github.io/farmaprecios/", color: "var(--grape)", what: "Medicamentos", link: id => "#m/" + id },
+  motor: { name: "MotorPrecios", url: "https://gvigier1.github.io/motorprecios/", color: "var(--sky)", what: "Carro y moto", link: id => "#i/" + id },
+};
 const DATA_URL = "https://gvigier1.github.io/ofertaspanama/ofertas.json";
 
 // ---------- outils ----------
@@ -395,6 +416,7 @@ async function load() {
     $("#updated").textContent = `Ofertas actualizadas: ${d.toLocaleDateString("es-PA", { day: "numeric", month: "long" })}, ${d.toLocaleTimeString("es-PA", { hour: "2-digit", minute: "2-digit" })} · ${new Set(DATA.ofertas.map(o => o.s)).size} tiendas`;
     route();
     loadSocial();
+    setTimeout(() => Object.keys(MINI).forEach(k => loadMini(k).catch(() => {})), 1500);
   } catch {
     $("#view").innerHTML = `<div class="msg" style="margin-top:16px"><strong>No se pudieron cargar las ofertas.</strong><br>Revisa tu conexión a internet y vuelve a abrir la app.</div>`;
   }
@@ -516,18 +538,20 @@ function feedItems(xs) {
 function route(soft) {
   const h = location.hash.replace(/^#/, "") || "/";
   $$("nav.tabs a[data-tab]").forEach(a => a.toggleAttribute("aria-current", false));
-  const tab = h.startsWith("/vivo") ? "vivo" : h.startsWith("/comercios") ? "comercios" : h.startsWith("/viajar") ? "viajar" : "inicio";
+  const tab = h.startsWith("/vivo") ? "vivo" : h.startsWith("/precios") ? "precios" : h.startsWith("/comercios") ? "comercios" : h.startsWith("/viajar") ? "viajar" : "inicio";
   document.body.classList.toggle("home", tab === "inicio" && !/^\/(admin|bandeja|m\/)/.test(h));
   const a = $(`nav.tabs a[data-tab="${tab}"]`); if (a && !h.startsWith("/publicar")) a.setAttribute("aria-current", "page");
   if (!DATA) return;
   // un rechargement en arrière-plan ne redessine que l'accueil (pour ne pas effacer un formulaire en cours)
   if (soft && tab !== "inicio") return;
+  document.body.classList.toggle("mini", /^\/precios\/(super|farma|motor)/.test(h));
   if (soft && /^\/(admin|bandeja|m\/)/.test(h)) return;
   if (h.startsWith("/publicar")) { openPublish(); history.replaceState(null, "", "#/"); return renderHome(); }
   if (h.startsWith("/admin")) return renderAdmin();
   const mk = h.match(/^\/m\/([a-f0-9]{32})$/); if (mk) { store.set("op-mkey", mk[1]); history.replaceState(null, "", "#/bandeja"); }
   if (h.startsWith("/bandeja") || mk) return renderInbox();
   if (tab === "vivo") return renderLive();
+  if (tab === "precios") return renderPrecios(h);
   if (tab === "comercios") return renderMerchants();
   if (tab === "viajar") return renderTravel();
   renderHome(false, soft);
@@ -578,6 +602,7 @@ function renderHome(keepFocus, soft) {
       </div>
     </div>
     <div id="ai">${aiPanel()}</div>
+    ${miniHint()}
     <div class="chips-box">
       <button class="chips-nav l" type="button" aria-label="Ver categorías anteriores">${ICON.left}</button>
       <div class="chips" role="group" aria-label="Filtrar">
@@ -878,6 +903,87 @@ async function renderMerchants() {
   } catch (e) { $("#mlist").textContent = e.message; }
 }
 
+// ---------- Precios : SúperPrecios, FarmaPrecios, MotorPrecios ----------
+const PDATA = {};
+async function loadMini(k) {
+  if (PDATA[k]) return PDATA[k];
+  const r = await fetch(MINI[k].url + "precios.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error("No se pudieron cargar los precios.");
+  return (PDATA[k] = await r.json());
+}
+const ICONS_MINI = {
+  super: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>',
+  farma: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/></svg>',
+  motor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
+};
+
+// le meilleur prix par produit, avec le prix à l'unité quand il existe
+function searchMini(q) {
+  const w = parseQuery(q).words; if (!w.length) return [];
+  const hit = txt => w.every(x => fold(txt).includes(x));
+  const out = [];
+  const S = PDATA.super; if (S) for (const p of S.productos) if (hit(p.nombre + " " + p.categoria)) {
+    const xs = p.items.filter(it => it.u === p.medida && it.stock !== 0 && it.pb).sort((a, b) => a.pb - b.pb).slice(0, 3);
+    if (xs.length) out.push({ k: "super", id: p.id, title: p.nombre, sub: `${p.supers} supermercados · precio por ${p.medida}`, rows: xs.map(it => ({ store: S.supers[it.s] || it.s, n: it.n, p: it.p, unit: `${money(it.pb)}/${p.medida}`, url: it.url })) });
+  }
+  const F = PDATA.farma; if (F) for (const m of F.medicamentos) if (hit(m.nombre + " " + (m.marcas || []).join(" ") + " " + m.categoria)) {
+    const pr = m.presentaciones[0]; if (!pr) continue;
+    const xs = pr.items.filter(it => it.stock !== 0).sort((a, b) => (a.pu || a.p) - (b.pu || b.p)).slice(0, 3);
+    if (xs.length) out.push({ k: "farma", id: m.id, title: m.nombre, sub: `${pr.label} · ${m.farmacias} farmacias`, rows: xs.map(it => ({ store: F.farmacias[it.f] || it.f, n: it.n, p: it.p, unit: it.pu ? `${money(it.pu)} c/u` : "", url: it.url })) });
+  }
+  const Mo = PDATA.motor; if (Mo) for (const p of Mo.productos) if (hit(p.nombre + " " + p.categoria + " " + (p.tema || ""))) {
+    const xs = p.items.filter(it => it.stock !== 0).sort((a, b) => (a.pb || a.p) - (b.pb || b.p)).slice(0, 3);
+    if (xs.length) out.push({ k: "motor", id: p.id, title: p.nombre, sub: `${p.tiendas} tiendas`, rows: xs.map(it => ({ store: Mo.tiendas[it.s] || it.s, n: it.n, p: it.p, unit: it.pb && p.medida ? `${money(it.pb)}/${p.medida}` : "", url: it.url })) });
+  }
+  return out;
+}
+
+function miniResultsHtml(res) {
+  return res.map(r => `<div class="panel" style="margin:10px 0">
+    <div style="display:flex;align-items:center;gap:10px"><span class="mi" style="color:${MINI[r.k].color}">${ICONS_MINI[r.k]}</span>
+      <span class="grow" style="flex:1;min-width:0"><b style="font-size:1.02rem">${esc(r.title)}</b><br><small style="color:var(--muted)">${esc(MINI[r.k].name)} · ${esc(r.sub)}</small></span></div>
+    <ol style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px">${r.rows.map((x, i) => `<li style="display:flex;gap:10px;align-items:baseline;font-size:.88rem"><b style="color:${i ? "var(--muted)" : "var(--coral)"};min-width:64px">${money(x.p)}</b><span style="flex:1;min-width:0"><b>${esc(x.store)}</b> · ${esc(x.n)}${x.unit ? ` <small style="color:var(--muted)">(${esc(x.unit)})</small>` : ""}</span></li>`).join("")}</ol>
+    <div class="acts" style="margin:10px 0 0"><a class="btn sm" href="#/precios/${r.k}/${encodeURIComponent(MINI[r.k].link(r.id))}">Ver la comparación completa</a></div></div>`).join("");
+}
+
+async function renderPrecios(h) {
+  const m = h.match(/^\/precios\/(super|farma|motor)(?:\/(.+))?$/);
+  if (m) {
+    const k = m[1], deep = m[2] ? decodeURIComponent(m[2]) : "";
+    $("#view").innerHTML = `<div class="mini-bar"><a class="btn sm" href="#/precios">${ICON.left}Precios</a><b>${esc(MINI[k].name)}</b><a class="btn sm" href="${esc(MINI[k].url + deep)}" target="_blank" rel="noopener" aria-label="Abrir en una pestaña nueva">${ICON.ext}</a></div>
+      <iframe class="mini-frame" src="${esc(MINI[k].url + deep)}" title="${esc(MINI[k].name)}" loading="lazy" allow="geolocation; clipboard-write"></iframe>`;
+    stat("precios/" + k, MINI[k].name, true);
+    return;
+  }
+  st.pq = st.pq || "";
+  $("#view").innerHTML = `<div class="page"><h2>Comparar precios</h2><p class="lead">El mismo producto en todas las tiendas: súper, farmacia y repuestos. Precios tomados de las tiendas en línea, actualizados cada día.</p>
+    <form class="sbox" id="pform" role="search" style="margin:14px 0 6px"><label class="sr" for="pq">Buscar un producto</label><input type="search" id="pq" value="${esc(st.pq)}" placeholder="Ej.: arroz, losartán, aceite de motor…" autocomplete="off"></form>
+    <div id="pres"></div>
+    <div class="minis">${Object.entries(MINI).map(([k, x]) => `<a class="mini-card" href="#/precios/${k}"><span class="mi" style="color:${x.color}">${ICONS_MINI[k]}</span><span><b>${esc(x.name)}</b><small>${esc(x.what)}</small><small class="cnt" id="cnt-${k}"></small></span></a>`).join("")}</div>
+    <p style="color:var(--muted);font-size:.8rem;margin-top:14px">Los precios de medicamentos son informativos: sigue siempre la indicación de tu médico o farmacéutico.</p></div>`;
+  const paint = () => {
+    const box = $("#pres"); if (!box) return;
+    if (st.pq.trim().length < 2) { box.innerHTML = ""; return; }
+    const res = searchMini(st.pq);
+    box.innerHTML = res.length ? miniResultsHtml(res) : `<div class="msg">No encontramos «${esc(st.pq)}» en los comparadores. Prueba con otro nombre (genérico para medicamentos).</div>`;
+  };
+  $("#pq").addEventListener("input", e => { st.pq = e.target.value; paint(); });
+  $("#pform").addEventListener("submit", e => { e.preventDefault(); stat("precios/buscar/" + slug(st.pq), st.pq, true); });
+  for (const k of Object.keys(MINI)) loadMini(k).then(d => {
+    const c = $("#cnt-" + k); if (!c) return;
+    c.textContent = k === "super" ? `${d.productos.length} productos · ${Object.keys(d.supers).length} súpers` : k === "farma" ? `${d.medicamentos.length} medicamentos · ${Object.keys(d.farmacias).length} farmacias` : `${d.productos.length} productos · ${Object.keys(d.tiendas).length} tiendas · talleres`;
+    paint();
+  }).catch(() => {});
+}
+
+// sur l'accueil : si la recherche correspond à un produit des comparateurs, on le signale
+function miniHint() {
+  if (!st.q || st.q.trim().length < 3) return "";
+  const res = searchMini(st.q); if (!res.length) return "";
+  const r = res[0];
+  return `<a class="hint-card" href="#/precios/${r.k}/${encodeURIComponent(MINI[r.k].link(r.id))}"><span class="mi" style="color:${MINI[r.k].color}">${ICONS_MINI[r.k]}</span><span><b>Compara «${esc(r.title)}»</b><small>Desde ${r.rows[0].unit ? esc(r.rows[0].unit) : money(r.rows[0].p)} en ${esc(r.rows[0].store)} · ${esc(MINI[r.k].name)}</small></span>${ICON.right}</a>`;
+}
+
 // ---------- Viajar : botes compartidos + Wepa ----------
 const PLACES = ["Panamá Pacífico", "Vista Alegre", "Arraiján", "La Chorrera", "Vacamonte", "Albrook", "Obarrio", "Marbella", "Bella Vista", "El Cangrejo", "Costa del Este", "Punta Pacífica", "San Francisco", "Clayton", "Ciudad del Saber", "Casco Viejo", "Tocumen (aeropuerto)", "Brisas del Golf", "Condado del Rey", "Colón", "Coronado", "Penonomé", "Santiago", "Chitré", "David", "Boquete", "Bocas del Toro", "El Valle de Antón", "Pedasí"];
 const DAYN = ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -1176,7 +1282,6 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e;
 $("#install").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#install").hidden = true; });
 addEventListener("appinstalled", () => stat("instalada", "App instalada", true));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-if (!LIVE_ON) { const t = $("#tab-vivo"); t.classList.add("off"); t.setAttribute("aria-disabled", "true"); t.insertAdjacentHTML("beforeend", "<small>Pronto</small>"); t.addEventListener("click", e => e.preventDefault()); }
 load();
 </script>
 </body>
