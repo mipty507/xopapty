@@ -43,6 +43,8 @@
   .top .sp { flex: 1; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink); }
   .btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.wa { background: #25D366; border-color: #25D366; color: #fff; }
+  .btn.wa svg { width: 18px; height: 18px; }
   .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
   .btn.wa { background: var(--green); border-color: var(--green); color: #fff; }
   .btn svg { width: 18px; height: 18px; }
@@ -379,6 +381,10 @@ const ICON = {
 // statistiques anonymes (GoatCounter, sans cookies)
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const gcQueue = [];
+const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>';
+// lien WhatsApp avec un message deja redige (wa.me : gratuit, sans licence)
+const waHref = text => "https://wa.me/?text=" + encodeURIComponent(text);
+const appUrl = hash => location.origin + location.pathname + hash;
 function stat(path, title, event = false) { gcQueue.push({ path: "xopa/" + path, title: title || path, event }); flushStats(); }
 function flushStats() { if (!window.goatcounter || !window.goatcounter.count) { setTimeout(flushStats, 1500); return; } while (gcQueue.length) { try { window.goatcounter.count(gcQueue.shift()); } catch {} } }
 
@@ -698,6 +704,7 @@ sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closes
 function socialBlock(t) {
   return `<div class="acts">
       <button class="btn like${SOC.mine.has(t) ? " on" : ""}" type="button" data-like="${esc(t)}" aria-pressed="${SOC.mine.has(t)}">${SOC.mine.has(t) ? ICON.heartF : ICON.heart}<span>${likeN(t) || "Me gusta"}</span></button>
+      <button class="btn wa" type="button" data-wa>${WA_ICON}WhatsApp</button>
       <button class="btn" type="button" data-share>${ICON.share}Compartir</button>
     </div>
     <section aria-label="Comentarios"><h3 style="font:700 1rem var(--display);margin:8px 0">Comentarios</h3>
@@ -719,6 +726,7 @@ function openOffer(o) {
       ${isAdmin() ? `<button class="btn sm" type="button" data-copy="${esc(o.id)}">Copiar ID</button>` : ""}</div>
     ${socialBlock(t)}`);
   sheet.dataset.target = t; sheet.dataset.share = location.origin + location.pathname + "#/o/" + encodeURIComponent(o.id); sheet.dataset.title = o.n;
+  sheet.dataset.watext = `Mira esta oferta en Xopa: ${o.n} a ${money(o.p)}${o.pa ? ` (antes ${money(o.pa)}, -${o.d}%)` : ""} en ${S[o.s] || o.s} 👉 ${sheet.dataset.share}`;
   loadComments(t);
 }
 
@@ -740,6 +748,7 @@ function openPost(p) {
     ${(wa || mer) ? `<div class="acts">${mer && mer.chat ? `<button class="btn pri" type="button" data-chat="${mer.id}">${ICON.chat}Chatear aquí</button>` : ""}${wa ? `<a class="btn wa" href="${wa}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>` : ""}</div>` : ""}
     ${socialBlock(t)}`);
   sheet.dataset.target = t; sheet.dataset.share = location.origin + location.pathname; sheet.dataset.title = p.body.slice(0, 60);
+  sheet.dataset.watext = `Mira esto en Xopa: «${p.body.slice(0, 120)}${p.body.length > 120 ? "…" : ""}» 👉 ${sheet.dataset.share}`;
   loadComments(t);
 }
 
@@ -791,8 +800,14 @@ async function toggleLike(t, btn) {
 
 // clics partout
 document.addEventListener("click", async e => {
-  const el = e.target.closest("[data-offer],[data-col],[data-post],[data-live],[data-like],[data-share],[data-review],[data-open],[data-report],[data-copy],[data-go],[data-chat]");
+  const el = e.target.closest("[data-wa],[data-offer],[data-col],[data-post],[data-live],[data-like],[data-share],[data-review],[data-open],[data-report],[data-copy],[data-go],[data-chat]");
   if (!el) return;
+  if (el.hasAttribute("data-wa")) {
+    const text = sheet.dataset.watext || `${sheet.dataset.title || "Xopa"} 👉 ${sheet.dataset.share || appUrl("")}`;
+    window.open(waHref(text), "_blank", "noopener");
+    stat("compartir-whatsapp", "WhatsApp: " + (sheet.dataset.title || ""), true);
+    return;
+  }
   if (el.dataset.go) { stat("ir/" + slug(DATA.tiendas[el.dataset.go] || el.dataset.go), "Ir a " + el.dataset.go, true); return; }
   if (el.dataset.chat) { const m = SOC.merchants.find(x => String(x.id) === el.dataset.chat) || store.get("op-chats", []).find(x => String(x.id) === el.dataset.chat); if (m) openChat(m); return; }
   if (el.dataset.offer) { const o = BYID.get(el.dataset.offer); if (o) openOffer(o); }
@@ -943,10 +958,22 @@ function miniResultsHtml(res) {
     <div style="display:flex;align-items:center;gap:10px"><span class="mi" style="color:${MINI[r.k].color}">${ICONS_MINI[r.k]}</span>
       <span class="grow" style="flex:1;min-width:0"><b style="font-size:1.02rem">${esc(r.title)}</b><br><small style="color:var(--muted)">${esc(MINI[r.k].name)} · ${esc(r.sub)}</small></span></div>
     <ol style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px">${r.rows.map((x, i) => `<li style="display:flex;gap:10px;align-items:baseline;font-size:.88rem"><b style="color:${i ? "var(--muted)" : "var(--coral)"};min-width:64px">${money(x.p)}</b><span style="flex:1;min-width:0"><b>${esc(x.store)}</b> · ${esc(x.n)}${x.unit ? ` <small style="color:var(--muted)">(${esc(x.unit)})</small>` : ""}</span></li>`).join("")}</ol>
-    <div class="acts" style="margin:10px 0 0"><a class="btn sm" href="#/precios/${r.k}/${encodeURIComponent(MINI[r.k].link(r.id))}">Ver la comparación completa</a></div></div>`).join("");
+    <div class="acts" style="margin:10px 0 0"><a class="btn sm" href="#/precios/${r.k}/${encodeURIComponent(MINI[r.k].link(r.id))}">Ver la comparación completa</a>
+      <a class="btn sm wa" href="${esc(waHref(waMiniText(r)))}" target="_blank" rel="noopener" data-wastat="${esc(r.title)}">${WA_ICON}WhatsApp</a></div></div>`).join("");
+}
+// message pret a envoyer : le moins cher contre le plus cher des 3 affiches
+function waMiniText(r) {
+  const a = r.rows[0], b = r.rows[r.rows.length - 1];
+  const link = appUrl("#/precios/buscar/" + encodeURIComponent(r.title));
+  // on compare au kilo/litre/unite quand on l'a (tailles differentes), sinon le prix affiche
+  // comparaison seulement si les deux ont un prix a l'unite (sinon tailles differentes = comparaison trompeuse)
+  const cmp = r.rows.length > 1 && a.unit && b.unit && b.store !== a.store && b.unit !== a.unit ? ` vs ${b.unit} en ${b.store}` : "";
+  return `${r.title}: lo más barato hoy está en ${a.store}, ${a.unit || money(a.p)}${cmp}. Compara en Xopa 👉 ${link}`;
 }
 
 async function renderPrecios(h) {
+  const qm = h.match(/^\/precios\/buscar\/(.+)$/);
+  if (qm) { try { st.pq = decodeURIComponent(qm[1]); } catch { st.pq = qm[1]; } }
   const m = h.match(/^\/precios\/(super|farma|motor)(?:\/(.+))?$/);
   if (m) {
     const k = m[1], deep = m[2] ? decodeURIComponent(m[2]) : "";
@@ -968,6 +995,7 @@ async function renderPrecios(h) {
     box.innerHTML = res.length ? miniResultsHtml(res) : `<div class="msg">No encontramos «${esc(st.pq)}» en los comparadores. Prueba con otro nombre (genérico para medicamentos).</div>`;
   };
   $("#pq").addEventListener("input", e => { st.pq = e.target.value; paint(); });
+  $("#pres").addEventListener("click", e => { const a = e.target.closest("[data-wastat]"); if (a) stat("compartir-whatsapp/precios/" + slug(a.dataset.wastat), "WhatsApp: " + a.dataset.wastat, true); });
   $("#pform").addEventListener("submit", e => { e.preventDefault(); stat("precios/buscar/" + slug(st.pq), st.pq, true); });
   for (const k of Object.keys(MINI)) loadMini(k).then(d => {
     const c = $("#cnt-" + k); if (!c) return;
