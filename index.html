@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Xopa · Todo Panamá en un solo lugar</title>
 <meta name="description" content="Xopa: las ofertas reales de las tiendas de Panamá, comercios de tu barrio, lives y Wepa para viajar. Un asistente que te ayuda a elegir y una comunidad que comparte sus hallazgos.">
-<meta name="theme-color" content="#0057B8">
+<meta name="theme-color" content="#FF4D4D">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <script data-goatcounter="https://gvigier.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #13233F; --bg: #F5F8FC; --paper: #FFFFFF; --line: #DCE4EF; --muted: #56627A;
@@ -187,70 +187,110 @@
 
   [hidden] { display: none !important; }
   .row { flex-wrap: wrap; }
-  /* ===== Xopa v2 : finitions visuelles ===== */
-  :root { --bg: #F6F7F9; --line: #E7EAF0; --ink: #111827; --muted: #5B6474; --blue: #0B5ED7; --red: #E11D48; --red-soft: #FFE4EA; --blue-soft: #EAF2FF; --r: 16px; --shadow: 0 1px 2px rgba(17,24,39,.05), 0 4px 14px rgba(17,24,39,.06); }
-  body::before { height: 3px; }
-  .wrap { padding-top: 10px; }
-  .top { position: sticky; top: 0; z-index: 9; background: rgba(246,247,249,.92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); margin: 0 -14px; padding: 10px 14px; }
-  .brand { font-size: 1.6rem; letter-spacing: -0.035em; }
+  /* ===== Xopa v3 : design tropical, clair et coloré ===== */
+  :root {
+    --display: "Plus Jakarta Sans", system-ui, sans-serif; --body: "Plus Jakarta Sans", system-ui, sans-serif;
+    --bg: #FFFFFF; --soft: #F6F6FA; --line: #EEEEF3; --ink: #17172B; --muted: #6B6B80;
+    --coral: #FF4D4D; --sun: #FFB938; --sea: #00B3A4; --sky: #3D7BFF; --grape: #8B5CF6;
+    --blue: #3D7BFF; --red: #FF4D4D; --red-soft: #FFECEC; --blue-soft: #EEF3FF; --green: #12A150;
+    --grad: linear-gradient(120deg, #E11D48 0%, #F43F5E 45%, #EA580C 100%);
+    --r: 20px; --shadow: 0 2px 6px rgba(23,23,43,.05), 0 10px 30px rgba(23,23,43,.07);
+  }
+  body { background: var(--bg); font-size: 15px; letter-spacing: -0.005em; }
+  body::before { display: none; }
+  /* bandeau coloré derrière l'en-tête et la recherche, sur l'accueil */
+  /* le dégradé de l'accueil passe derrière l'en-tête et la recherche, d'un bord à l'autre de l'écran */
+  body.home .top { z-index: 2; }
+  .wrap { padding-top: 6px; }
+  .top { position: relative; z-index: 9; padding: 12px 0 4px; }
+  .brand { font: 800 1.75rem/1 var(--display); letter-spacing: -0.045em; }
   .brand svg { display: none; }
-  .brand b { color: var(--ink); } .brand b + b { color: var(--red); }
-  .tagline { font-size: .82rem; padding-left: 2px; }
-  .btn { border-radius: 12px; font-size: .92rem; }
-  .btn.sm { border-radius: 10px; }
-  .btn.red, .btn.pri { box-shadow: 0 2px 8px rgba(225,29,72,.18); }
-  .btn.pri { box-shadow: 0 2px 8px rgba(11,94,215,.18); }
+  .brand b { color: var(--ink); } .brand b + b { color: var(--coral); }
+  body.home .brand b, body.home .brand b + b { color: #fff; }
+  .tagline { font-size: .82rem; color: var(--muted); }
+  body.home .tagline { color: rgba(255,255,255,.9); }
+  body.home .top .btn { background: rgba(255,255,255,.22); border-color: transparent; color: #fff; }
+  body.home .top .btn.red { background: #fff; color: var(--coral); }
+  .btn { border-radius: 14px; font-weight: 700; border-color: var(--line); }
+  .btn.red { background: var(--coral); border-color: var(--coral); box-shadow: 0 6px 16px rgba(255,77,77,.28); }
+  .btn.pri { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+  .btn.wa { background: #12A150; border-color: #12A150; }
 
-  .search { top: 60px; padding: 6px 0 6px; }
-  .sbox input { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding-left: 44px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6474' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center / 20px; }
-  .sbox input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11,94,215,.12); }
-  .sbox .btn { border-radius: 14px; }
-  .ctrl select { border-radius: 10px; border-color: var(--line); }
+  .hero { color: #fff; position: relative; margin-top: -66px; padding: 76px 0 22px; }
+  .hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); background: var(--grad); border-radius: 0 0 32px 32px; z-index: -1; }
+  @media (min-width: 900px) { .tiles { max-width: 560px; } }
+  .hero h2 { font: 800 1.9rem/1.1 var(--display); letter-spacing: -0.04em; margin: 6px 0 4px; }
+  .hero p { margin: 0 0 14px; font-size: .98rem; font-weight: 600; }
+  .search { position: static; background: none; padding: 0; }
+  .sbox { background: #fff; border-radius: 18px; padding: 6px; box-shadow: 0 12px 30px rgba(120,20,0,.22); }
+  .sbox input { border: 0; box-shadow: none; padding: 10px 12px 10px 42px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6B80' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center / 20px; font-size: .98rem; }
+  .sbox input:focus { box-shadow: none; outline: none; }
+  .sbox:focus-within { outline: 3px solid rgba(255,255,255,.7); outline-offset: 2px; }
+  .sbox .btn { border-radius: 14px; background: var(--grad); border: 0; box-shadow: none; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: 0 8px 20px rgba(120,10,20,.18); text-decoration: none; font-size: .78rem; font-weight: 700; border: 0; cursor: pointer; min-height: 44px; }
+  .tile i { width: 40px; height: 40px; border-radius: 14px; background: var(--soft); display: grid; place-items: center; }
+  .tile i svg { width: 22px; height: 22px; }
+  .tile:hover { transform: translateY(-2px); }
+  .ctrl { margin: 14px 0 0; }
+  .ctrl select { border: 1px solid var(--line); background: var(--soft); border-radius: 12px; font-weight: 600; color: var(--ink); }
 
-  .chip { border: 0; background: transparent; color: var(--muted); font-weight: 600; padding: 6px 12px; }
-  .chip:hover { color: var(--ink); }
-  .chip small { font-weight: 500; opacity: .8; }
-  .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-radius: 999px; }
+  .chips { padding: 10px 0 14px; }
+  .chip { border: 0; background: var(--soft); color: var(--ink); font-weight: 700; padding: 8px 14px; border-radius: 999px; }
+  .chip small { color: var(--muted); font-weight: 600; }
+  .chip:hover { background: #EDEDF5; }
+  .chip[aria-pressed=true] { background: var(--coral); color: #fff; box-shadow: 0 6px 14px rgba(255,77,77,.25); }
+  .chip[aria-pressed=true] small { color: rgba(255,255,255,.85); }
 
   .feed { column-gap: 12px; }
-  @media (max-width: 639px) { .feed { column-gap: 8px; } }
-  .card { border: 0; border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: 12px; transition: transform .15s ease, box-shadow .15s ease; }
-  @media (max-width: 639px) { .card { margin-bottom: 8px; border-radius: 14px; } }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(17,24,39,.06), 0 10px 24px rgba(17,24,39,.10); border-color: transparent; }
+  @media (max-width: 639px) { .feed { column-gap: 10px; } }
+  .card { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; margin-bottom: 12px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+  @media (max-width: 639px) { .card { margin-bottom: 10px; border-radius: 18px; } }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: transparent; }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
-  .ph { background: #F3F4F6; }
-  .ph img { padding: 14px; mix-blend-mode: multiply; }
-  .ph.noimg { background: linear-gradient(135deg, #EEF2FF, #FDF2F8); color: #4338CA; font-size: .82rem; aspect-ratio: 1.3; }
-  .pct { top: 10px; left: 10px; background: var(--red); border-radius: 999px; padding: 5px 9px; font-size: .8rem; box-shadow: 0 2px 6px rgba(225,29,72,.25); }
-  .cb { padding: 10px 12px 12px; gap: 5px; }
-  .cb .nm { font-size: .84rem; color: #1F2937; -webkit-line-clamp: 2; }
-  .pr b { color: var(--ink); font-size: 1.08rem; }
-  .pr s { font-size: .76rem; }
+  .ph { background: #fff; }
+  .ph img { padding: 12px; mix-blend-mode: normal; }
+  .ph.noimg { background: linear-gradient(135deg, #FFF1E8, #FFE4EC); color: #C2410C; aspect-ratio: 1.3; font-weight: 700; }
+  .pct { top: 10px; left: 10px; background: var(--sun); color: var(--ink); border-radius: 10px; padding: 5px 8px; font: 800 .8rem/1 var(--display); box-shadow: none; transform: rotate(-3deg); }
+  .cb { padding: 4px 12px 12px; gap: 5px; }
+  .cb .nm { font-size: .84rem; font-weight: 500; color: var(--ink); -webkit-line-clamp: 2; }
+  .pr b { color: var(--coral); font: 800 1.12rem var(--display); letter-spacing: -0.02em; }
+  .pr s { color: #9A9AAD; }
   .meta { font-size: .74rem; }
-  .meta .who { font-weight: 600; color: var(--muted); }
-  .tag { font-size: .66rem; border-radius: 6px; padding: 2px 6px; }
-  .tag.min { background: #DCFCE7; color: #166534; }
-  .tag.new { background: #111827; }
-  .col .grid4 { background: #fff; gap: 0; }
-  .col .grid4 img, .col .grid4 span { background: #F3F4F6; border: 2px solid #fff; padding: 8px; mix-blend-mode: multiply; }
-  .col .ttl { font-size: 1.02rem; letter-spacing: -0.01em; }
-  .kicker { color: var(--red); letter-spacing: .06em; }
-  .txt { background: linear-gradient(160deg, #EEF2FF 0%, #FFF1F2 100%); }
+  .meta .who { font-weight: 700; color: var(--muted); }
+  .meta .hc.on { color: var(--coral); }
+  .tag { font-size: .66rem; font-weight: 700; border-radius: 8px; padding: 2px 7px; }
+  .tag.new { background: var(--sky); color: #fff; } .tag.min { background: #E6F8F4; color: #047C70; }
+  .tag.perm { background: var(--soft); border: 0; } .tag.loc { background: #E6F8F4; color: #047C70; } .tag.com { background: #F1ECFF; color: #6D28D9; }
+  .col { background: linear-gradient(160deg, #FFF4E6, #FFE8EE); border-color: transparent; }
+  .col .grid4 { background: transparent; gap: 6px; padding: 10px 10px 0; }
+  .col .grid4 img, .col .grid4 span { background: #fff; border: 0; border-radius: 12px; padding: 6px; }
+  .col .ttl { font: 800 1.02rem/1.2 var(--display); letter-spacing: -0.02em; }
+  .kicker { color: var(--coral); font-weight: 800; }
+  .txt { background: linear-gradient(160deg, #EEF3FF, #F1ECFF); font-weight: 700; }
 
-  .ai { border: 0; box-shadow: var(--shadow); background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #0B5ED7, #E11D48) border-box; border: 1.5px solid transparent; }
-  .pick { background: #fff; border-color: var(--line); }
+  .ai { border: 0; border-radius: var(--r); background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; border: 2px solid transparent; box-shadow: var(--shadow); margin-top: 14px; }
+  .ai h2 svg { color: var(--coral); }
+  .pick { background: var(--soft); border: 0; border-radius: 16px; }
+  .pick b { color: var(--coral); }
+  .src { font-size: .74rem; }
 
-  .panel, .row, .msg { border-color: var(--line); box-shadow: var(--shadow); border-radius: var(--r); }
-  .msg { box-shadow: none; }
+  .page h2 { font: 800 1.6rem/1.15 var(--display); letter-spacing: -0.03em; }
+  .panel, .row { border: 1px solid var(--line); box-shadow: none; border-radius: var(--r); }
+  .msg { border: 0; background: var(--soft); border-radius: var(--r); }
+  .live-bar { background: var(--ink); border-radius: 18px; }
+  .more { background: var(--soft); border: 0; border-radius: 16px; font-weight: 700; }
 
-  nav.tabs { border-top: 0; box-shadow: 0 -4px 20px rgba(17,24,39,.08); }
-  nav.tabs a { font-weight: 600; }
+  nav.tabs { border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(23,23,43,.06); }
+  nav.tabs a { font-weight: 700; color: #9A9AAD; }
   nav.tabs a[aria-current=page] { color: var(--ink); }
-  nav.tabs a[aria-current=page] svg { color: var(--red); }
-  nav.tabs .plus span { width: 52px; height: 38px; border-radius: 14px; box-shadow: 0 4px 12px rgba(225,29,72,.35); }
+  nav.tabs a[aria-current=page] svg { color: var(--coral); }
+  nav.tabs .plus span { width: 52px; height: 40px; border-radius: 16px; background: var(--grad); box-shadow: 0 8px 18px rgba(255,90,60,.4); }
   nav.tabs a.off { opacity: .45; cursor: not-allowed; position: relative; }
-  nav.tabs a.off small { position: absolute; top: 6px; right: calc(50% - 30px); background: var(--muted); color: #fff; font-size: .56rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 6px; }
-  dialog { border-radius: 20px; }
+  nav.tabs a.off small { position: absolute; top: 6px; right: calc(50% - 30px); background: #9A9AAD; color: #fff; font-size: .56rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 6px; }
+  dialog { border-radius: 24px; }
+  .f input, .f select, .f textarea { border-radius: 14px; background: var(--soft); border-color: transparent; }
+  .f input:focus, .f select:focus, .f textarea:focus { background: #fff; border-color: var(--coral); outline: none; box-shadow: 0 0 0 4px rgba(255,77,77,.12); }
 </style>
 </head>
 <body>
@@ -287,6 +327,8 @@ const WEPA_URL = "https://mipty507.github.io";
 // Les offres sont mises à jour chaque nuit par ton script dans l'ancien dépôt : on les lit là-bas, rien à changer dans le script.
 // Les lives sont masqués pour le moment : passe à true pour les réactiver.
 const LIVE_ON = false;
+// Les botes (covoiturage) sont masqués pour le moment : passe à true pour les réactiver.
+const BOTES_ON = false;
 const DATA_URL = "https://gvigier1.github.io/ofertaspanama/ofertas.json";
 
 // ---------- outils ----------
@@ -425,14 +467,17 @@ function postCard(p) {
 
 // ---------- filtres ----------
 // recherche sans IA : comprend « menos de 500 », ignore les petits mots, accepte refri / nevera, etc.
-const STOP = new Set("a al algo alguna alguno barata barato baratas baratos bueno buena busco buscando comprar con de del el en entre es esta este hasta la las lo los mas me menos mi mis necesito o para por precio que quiero se sin su un una unos unas y ya dolares dolar usd balboas".split(" "));
-const SYN = { refri: "refrigerador", nevera: "refrigerador", heladera: "refrigerador", refrigeradora: "refrigerador", celu: "celular", telefono: "celular", movil: "celular", tele: "televisor", tv: "televisor", compu: "laptop", portatil: "laptop", lavarropa: "lavadora", aire: "aire", ac: "aire", micro: "microondas" };
+// petits mots ignorés : espagnol, français et anglais (beaucoup d'utilisateurs écrivent en français)
+const STOP = new Set(("a al algo alguna alguno barata barato baratas baratos bueno buena busco buscando comprar con de del el en entre es esta este hasta la las lo los mas me menos mi mis necesito o para por precio que quiero se sin su un una unos unas y ya dolares dolar usd balboas tienen tienes hay " +
+  "je tu il on nous vous des les le la un une du de au aux pour moins plus que qui est as avez ai cherche veux voudrais acheter pas cher chers bon bonne quel quelle quels avec sans jusqu y " +
+  "i you we the an of for to with less than under below cheap cheapest want need looking buy is are do have any some").split(" "));
+const SYN = { frigo: "refrigerador", refrigerateur: "refrigerador", fridge: "refrigerador", camera: "camara", cameras: "camara", telephone: "celular", portable: "celular", phone: "celular", smartphone: "celular", ordinateur: "laptop", computer: "laptop", television: "televisor", machine: "lavadora", washer: "lavadora", climatiseur: "aire", clim: "aire", casque: "audifono", ecouteurs: "audifono", headphones: "audifono", montre: "reloj", watch: "reloj", aspirateur: "aspiradora", vacuum: "aspiradora", cafetiere: "cafetera", blender: "licuadora", mixeur: "licuadora", refri: "refrigerador", nevera: "refrigerador", heladera: "refrigerador", refrigeradora: "refrigerador", celu: "celular", telefono: "celular", movil: "celular", tele: "televisor", tv: "televisor", compu: "laptop", portatil: "laptop", lavarropa: "lavadora", aire: "aire", ac: "aire", micro: "microondas" };
 const stem = w => { w = raiz(w); return w.length > 5 ? w.replace(/[ao]$/, "") : w; };
 function parseQuery(q) {
   const f = fold(q);
   let max = null, min = null, m;
-  if ((m = f.match(/(?:menos de|menor a|maximo|max|hasta|bajo|<)\s*\$?\s*(\d+(?:[.,]\d+)?)/))) max = +m[1].replace(",", ".");
-  if ((m = f.match(/(?:mas de|mayor a|minimo|desde|>)\s*\$?\s*(\d+(?:[.,]\d+)?)/))) min = +m[1].replace(",", ".");
+  if ((m = f.match(/(?:menos de|menor a|maximo|max|hasta|bajo|moins de|jusqu a|less than|under|below|<)\s*\$?\s*(\d+(?:[.,]\d+)?)/))) max = +m[1].replace(",", ".");
+  if ((m = f.match(/(?:mas de|mayor a|minimo|desde|plus de|more than|over|>)\s*\$?\s*(\d+(?:[.,]\d+)?)/))) min = +m[1].replace(",", ".");
   if (max == null && (m = f.match(/\$\s*(\d+(?:[.,]\d+)?)/))) max = +m[1].replace(",", ".");
   const words = f.replace(/[^a-z0-9ñ ]+/g, " ").split(/\s+/).filter(w => w && !STOP.has(w) && !/^\d+([.,]\d+)?$/.test(w)).map(w => stem(SYN[w] || w));
   return { words, max, min };
@@ -472,6 +517,7 @@ function route(soft) {
   const h = location.hash.replace(/^#/, "") || "/";
   $$("nav.tabs a[data-tab]").forEach(a => a.toggleAttribute("aria-current", false));
   const tab = h.startsWith("/vivo") ? "vivo" : h.startsWith("/comercios") ? "comercios" : h.startsWith("/viajar") ? "viajar" : "inicio";
+  document.body.classList.toggle("home", tab === "inicio" && !/^\/(admin|bandeja|m\/)/.test(h));
   const a = $(`nav.tabs a[data-tab="${tab}"]`); if (a && !h.startsWith("/publicar")) a.setAttribute("aria-current", "page");
   if (!DATA) return;
   // un rechargement en arrière-plan ne redessine que l'accueil (pour ne pas effacer un formulaire en cours)
@@ -506,12 +552,24 @@ function renderHome(keepFocus, soft) {
   const y = soft ? scrollY : null;
   $("#view").innerHTML = `
     ${liveBanner()}
+    <section class="hero" aria-label="Buscar">
+    <h2>¿Qué buscas hoy?</h2>
+    <p>Las ofertas reales de ${new Set(DATA.ofertas.map(o => o.s)).size} tiendas de Panamá, actualizadas cada noche.</p>
     <div class="search">
       <form class="sbox" id="sform" role="search">
         <label class="sr" for="q">Buscar o preguntar</label>
         <input type="search" id="q" value="${esc(st.q)}" placeholder="Busca o pregunta: «una refri por menos de $500»" autocomplete="off" enterkeyhint="search">
         <button class="btn pri" type="submit" ${API ? "" : "hidden"}>${ICON.spark}<span>Preguntar</span></button>
       </form>
+      <div class="tiles">
+        <button class="tile" type="button" data-quick="Selecciones"><i style="color:var(--coral)">${ICON.spark}</i>Top del día</button>
+        <a class="tile" href="#/comercios"><i style="color:var(--sea)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg></i>Comercios</a>
+        <a class="tile" href="#/viajar"><i style="color:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></i>Viajar</a>
+        <button class="tile" type="button" data-quick="${API ? "Comunidad" : "Todas"}"><i style="color:var(--grape)">${ICON.heart}</i>Comunidad</button>
+      </div>
+    </div>
+    </section>
+    <div>
       <div class="ctrl">
         <select id="tienda" aria-label="Tienda"><option value="Todas">Todas las tiendas</option>${tiendas.map(t => `<option value="${esc(t)}"${t === st.tienda ? " selected" : ""}>${esc(S[t] || t)}</option>`).join("")}</select>
         <select id="orden" aria-label="Ordenar">${[["desc", "Mayor descuento"], ["ahorro", "Mayor ahorro en $"], ["precio", "Menor precio"], ["nuevas", "Nuevas primero"], ["likes", "Más gustadas"]].map(([v, l]) => `<option value="${v}"${v === st.orden ? " selected" : ""}>${l}</option>`).join("")}</select>
@@ -552,6 +610,7 @@ function bindHome(keepFocus) {
   $("#orden").addEventListener("change", e => { st.orden = e.target.value; store.set("op-pref", { orden: st.orden, perm: st.perm }); renderHome(); });
   $("#perm").addEventListener("change", e => { st.perm = e.target.checked; store.set("op-pref", { orden: st.orden, perm: st.perm }); renderHome(); });
   $$(".chip").forEach(b => b.addEventListener("click", () => { st.chipsX = $(".chips").scrollLeft; st.tipo = b.dataset.t; st.shown = 48; renderHome(); stat("tipo/" + slug(st.tipo), st.tipo, true); }));
+  $$("[data-quick]").forEach(b => b.addEventListener("click", () => { st.tipo = b.dataset.quick; st.shown = 48; renderHome(); $(".chips-box").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }));
   const more = $("#more"); if (more) more.addEventListener("click", () => { st.shown += 48; renderHome(false, true); });
   setupChips();
 }
@@ -823,14 +882,23 @@ async function renderMerchants() {
 const PLACES = ["Panamá Pacífico", "Vista Alegre", "Arraiján", "La Chorrera", "Vacamonte", "Albrook", "Obarrio", "Marbella", "Bella Vista", "El Cangrejo", "Costa del Este", "Punta Pacífica", "San Francisco", "Clayton", "Ciudad del Saber", "Casco Viejo", "Tocumen (aeropuerto)", "Brisas del Golf", "Condado del Rey", "Colón", "Coronado", "Penonomé", "Santiago", "Chitré", "David", "Boquete", "Bocas del Toro", "El Valle de Antón", "Pedasí"];
 const DAYN = ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const daysLabel = d => d === "12345" ? "Lun a Vie" : d === "1234567" ? "Todos los días" : d === "67" ? "Fines de semana" : [...d].map(x => DAYN[x]).join(", ");
-const whenLabel = r => r.days ? `${daysLabel(r.days)} · ${r.time}` : new Date(r.depart_at).toLocaleString("es-PA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const whenLabel = r => (r.days ? `${daysLabel(r.days)} · sale a las ${r.time}` : "Sale el " + new Date(r.depart_at).toLocaleString("es-PA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + (r.return_time ? ` · regreso a las ${r.return_time}` : "");
+const pointsOf = r => {
+  let st0 = []; try { st0 = JSON.parse(r.stops || "[]"); } catch {}
+  const t0 = r.days ? r.time : (r.depart_at ? new Date(r.depart_at).toTimeString().slice(0, 5) : null);
+  return [{ place: r.origin, time: t0 }, ...st0, { place: r.destination, time: null }];
+};
+const routeHtml = r => pointsOf(r).map(p => `<span style="white-space:nowrap">${esc(p.place)}${p.time ? ` <small style="color:var(--muted)">${esc(p.time)}</small>` : ""}</span>`).join(' <span aria-hidden="true" style="color:var(--red)">→</span> ');
+const findPoint = (pts, q, from = 0) => { for (let i = from; i < pts.length; i++) if (fold(pts[i].place).includes(q)) return i; return -1; };
+const toMin = t => { const [h, m] = t.split(":"); return +h * 60 + +m; };
+const departMin = r => { const t = r.days ? r.time : new Date(r.depart_at).toTimeString().slice(0, 5); const [h, m] = t.split(":"); return +h * 60 + +m; };
 const waLink = (n, txt) => `https://wa.me/${String(n).replace(/\D/g, "")}${txt ? "?text=" + encodeURIComponent(txt) : ""}`;
 const RIDES = { list: [], mine: null };
 
 function renderTravel() {
-  st.vtab = st.vtab || "botes";
+  st.vtab = BOTES_ON ? (st.vtab || "botes") : "wepa";
   const seg = `<div class="chips" role="tablist" aria-label="Viajar" style="padding-top:12px">
-    <button class="chip" type="button" role="tab" data-vt="botes" aria-pressed="${st.vtab === "botes"}">Botes compartidos</button>
+    <button class="chip" type="button" role="tab" data-vt="botes" aria-pressed="${st.vtab === "botes"}" ${BOTES_ON ? "" : 'disabled aria-disabled="true" style="opacity:.5;cursor:not-allowed"'}>Botes compartidos${BOTES_ON ? "" : " <small>Pronto</small>"}</button>
     <button class="chip" type="button" role="tab" data-vt="wepa" aria-pressed="${st.vtab === "wepa"}">Guía de viaje Wepa</button></div>`;
   if (st.vtab === "wepa") {
     const ex = ["¿Cómo llego a Bocas del Toro?", "Tour a San Blas desde la ciudad", "3 días en Boquete con poco presupuesto", "¿Dónde ver aves cerca de la ciudad?"];
@@ -846,6 +914,7 @@ function renderTravel() {
       <form class="f panel" id="rsearch" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:end">
         <label>Desde<input name="from" list="places" value="${esc(f.from)}" placeholder="Ej.: Panamá Pacífico"></label>
         <label>Hacia<input name="to" list="places" value="${esc(f.to)}" placeholder="Ej.: Obarrio"></label>
+        <label>Salir hacia las<select name="hour"><option value="">Cualquier hora</option>${Array.from({ length: 18 }, (_, i) => i + 5).map(h => `<option value="${h}"${String(f.hour) === String(h) ? " selected" : ""}>${String(h).padStart(2, "0")}:00 (± 1 h)</option>`).join("")}</select></label>
         <label>Cuándo<select name="when">${[["todos", "Todos"], ["hoy", "Hoy"], ["manana", "Mañana"], ["diario", "Diarios (ida al trabajo)"]].map(([v, l]) => `<option value="${v}"${f.when === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       </form>
       <div id="rlist" class="list">${API ? "Cargando…" : `<p style="color:var(--muted)">Muy pronto.</p>`}</div>
@@ -856,7 +925,7 @@ function renderTravel() {
     if ($("#offer")) { $("#offer").addEventListener("click", openOfferRide); $("#mine").addEventListener("click", openMyRides); }
     if (API) loadRides();
   }
-  $$("[data-vt]").forEach(b => b.addEventListener("click", () => { st.vtab = b.dataset.vt; renderTravel(); }));
+  $$("[data-vt]").forEach(b => b.addEventListener("click", () => { if (b.dataset.vt === "botes" && !BOTES_ON) return; st.vtab = b.dataset.vt; renderTravel(); }));
 }
 
 async function loadRides() {
@@ -869,11 +938,21 @@ function paintRides() {
   const f = st.rf || {}, from = fold(f.from), to = fold(f.to);
   const d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const dayStart = f.when === "manana" ? +d0 + 86400_000 : +d0;
-  const xs = RIDES.list.filter(r => (!from || fold(r.origin).includes(from)) && (!to || fold(r.destination).includes(to))
-    && (f.when === "diario" ? !!r.days : f.when === "hoy" || f.when === "manana" ? (r.days ? r.days.includes(String(((new Date(dayStart).getDay() + 6) % 7) + 1)) : r.depart_at >= dayStart && r.depart_at < dayStart + 86400_000) : true));
+  const xs = RIDES.list.filter(r => {
+      const pts = pointsOf(r);
+      const i = from ? findPoint(pts, from) : 0;
+      if (i < 0 || i === pts.length - 1) return false;
+      const j = to ? findPoint(pts, to, i + 1) : pts.length - 1;
+      if (j < 0) return false;
+      r._on = i; r._off = j;
+      const board = pts[i].time ? toMin(pts[i].time) : departMin(r);
+      return !f.hour || Math.abs(board - f.hour * 60) <= 60;
+    }).filter(r => (f.when === "diario" ? !!r.days : f.when === "hoy" || f.when === "manana" ? (r.days ? r.days.includes(String(((new Date(dayStart).getDay() + 6) % 7) + 1)) : r.depart_at >= dayStart && r.depart_at < dayStart + 86400_000) : true));
   l.innerHTML = xs.length ? xs.map(r => `<div class="row" style="align-items:flex-start;flex-direction:column;gap:6px">
       <b style="font-size:1rem">${esc(r.origin)} → ${esc(r.destination)}</b>
       <span style="font-size:.88rem">${esc(whenLabel(r))}</span>
+      ${r.stops ? `<span style="font-size:.84rem;line-height:1.6">Ruta: ${routeHtml(r)}</span>` : ""}
+      ${r._on > 0 ? `<span style="font-size:.86rem;font-weight:600;color:var(--blue)">Te recoge en ${esc(pointsOf(r)[r._on].place)}${pointsOf(r)[r._on].time ? " hacia las " + esc(pointsOf(r)[r._on].time) : ""}</span>` : ""}
       <span style="font-size:.86rem;color:var(--muted)">${r.free > 0 ? `${r.free} asiento${r.free > 1 ? "s" : ""} libre${r.free > 1 ? "s" : ""}` : "Completo"} · ${r.contribution > 0 ? money(r.contribution) + " por asiento" : "Gratis"} · ${esc(r.driver)}</span>
       ${r.notes ? `<span style="font-size:.84rem">${esc(r.notes)}</span>` : ""}
       <span class="acts" style="margin:4px 0 0"><button class="btn pri sm" type="button" data-book="${r.id}" ${r.free > 0 ? "" : "disabled"}>Pedir asiento</button><button class="btn sm" type="button" data-rreport="${r.id}">Reportar</button></span></div>`).join("")
@@ -886,10 +965,14 @@ function openOfferRide() {
   const me = store.get("op-rider", {});
   openSheet("Ofrecer un bote", `<form class="f" id="oform">
     <div class="two"><label>Desde<input name="origin" list="places" required maxlength="80" value="${esc(me.origin || "")}"></label><label>Hacia<input name="destination" list="places" required maxlength="80" value="${esc(me.destination || "")}"></label></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:.88rem;font-weight:600">Paso por <span class="hint" style="font-weight:400;color:var(--muted)">Lugares de tu ruta donde puedes recoger o dejar gente, con la hora aproximada</span></legend>
+      <div id="stops" style="display:grid;gap:8px;margin-top:6px"></div>
+      <button class="btn sm" type="button" id="addstop" style="margin-top:8px">+ Añadir una parada</button></fieldset>
     <label>¿Cuándo?<select name="kind"><option value="diario">Todos los días (ida al trabajo)</option><option value="una">Una sola vez</option></select></label>
     <fieldset class="dd" style="border:0;padding:0;margin:0"><legend style="font-size:.88rem;font-weight:600;margin-bottom:6px">Días</legend>
       <div style="display:flex;flex-wrap:wrap;gap:6px">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label style="display:inline-flex;gap:4px;align-items:center;font-weight:400"><input type="checkbox" name="d${d}" style="min-height:auto;width:auto"${d <= 5 ? " checked" : ""}>${DAYN[d]}</label>`).join("")}</div></fieldset>
-    <div class="two"><label class="tt">Hora de salida<input name="time" type="time" value="07:00"></label><label class="dt" hidden>Fecha y hora<input name="when" type="datetime-local"></label>
+    <div class="two"><label class="tt">Hora de salida<input name="time" type="time" value="07:00" required></label><label>Hora de regreso <span class="hint">Opcional, si también haces la vuelta</span><input name="return_time" type="time"></label></div>
+    <div class="two"><label class="dt" hidden>Fecha y hora<input name="when" type="datetime-local"></label>
       <label>Asientos libres<select name="seats">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 3 ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>
     <label>Aporte por asiento ($) <span class="hint">Solo para compartir gasolina y peaje. Máximo $25. Pon 0 si es gratis.</span><input name="contribution" type="number" min="0" max="25" step="0.25" value="3" required inputmode="decimal"></label>
     <div class="two"><label>Tu nombre<input name="driver" required maxlength="40" value="${esc(me.driver || store.get("op-name", ""))}"></label><label>Tu WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" value="${esc(me.whatsapp || "")}" placeholder="+507 6000-0000"></label></div>
@@ -898,17 +981,28 @@ function openOfferRide() {
     <p class="hint" style="margin:0;color:var(--muted);font-size:.82rem">Tu WhatsApp solo se muestra a los pasajeros que aceptes.</p>
     <span class="err" id="oerr"></span><button class="btn red" type="submit">Publicar mi bote</button></form>`);
   const f = $("#oform");
-  const sync = () => { const una = f.kind.value === "una"; $(".dd", f).hidden = una; $(".tt", f).hidden = una; $(".dt", f).hidden = !una; f.when.required = una; };
+  const sync = () => { const una = f.kind.value === "una"; $(".dd", f).hidden = una; $(".tt", f).hidden = una; $(".dt", f).hidden = !una; f.when.required = una; f.time.required = !una; };
   f.kind.addEventListener("change", sync); sync();
+  const addStop = (place = "", time = "") => {
+    if ($$("#stops .stop").length >= 8) return;
+    const row = document.createElement("div"); row.className = "stop two";
+    row.style.gridTemplateColumns = "minmax(0,1fr) 128px 44px";
+    row.innerHTML = `<label class="sr">Parada</label><input class="sp" list="places" maxlength="80" placeholder="Ej.: Albrook" value="${esc(place)}" aria-label="Parada"><input class="stt" type="time" value="${esc(time)}" aria-label="Hora aproximada"><button class="btn sm" type="button" aria-label="Quitar parada">✕</button>`;
+    row.querySelector("button").addEventListener("click", () => row.remove());
+    $("#stops").appendChild(row);
+  };
+  (me.stops || []).forEach(x => addStop(x.place, x.time || ""));
+  $("#addstop").addEventListener("click", () => addStop());
   f.addEventListener("submit", async e => {
     e.preventDefault(); $("#oerr").textContent = "";
     const una = f.kind.value === "una";
     const days = una ? null : [1, 2, 3, 4, 5, 6, 7].filter(d => f["d" + d].checked).join("");
     if (!una && !days) { $("#oerr").textContent = "Elige al menos un día."; return; }
-    const d = { device: DEVICE, driver: f.driver.value, whatsapp: f.whatsapp.value, origin: f.origin.value, destination: f.destination.value, seats: +f.seats.value, contribution: +f.contribution.value, notes: f.notes.value, days, time: una ? null : f.time.value, depart_at: una ? new Date(f.when.value).getTime() : null };
+    const stops = $$("#stops .stop").map(r => ({ place: r.querySelector(".sp").value.trim(), time: r.querySelector(".stt").value || null })).filter(x => x.place);
+    const d = { stops, return_time: f.return_time.value || null, device: DEVICE, driver: f.driver.value, whatsapp: f.whatsapp.value, origin: f.origin.value, destination: f.destination.value, seats: +f.seats.value, contribution: +f.contribution.value, notes: f.notes.value, days, time: una ? null : f.time.value, depart_at: una ? new Date(f.when.value).getTime() : null };
     try {
       await api("/rides", { method: "POST", body: JSON.stringify(d) });
-      store.set("op-rider", { driver: d.driver, whatsapp: d.whatsapp, origin: d.origin, destination: d.destination });
+      store.set("op-rider", { driver: d.driver, whatsapp: d.whatsapp, origin: d.origin, destination: d.destination, stops });
       $("#sheet-b").innerHTML = `<p class="ok">¡Tu bote está publicado! Cuando alguien pida un asiento, lo verás en «Mis botes».</p>`;
       stat("bote/publicar", "Bote publicado", true); loadRides();
     } catch (er) { $("#oerr").textContent = er.message; }
@@ -919,15 +1013,18 @@ function openBook(r) {
   if (!r) return;
   const me = store.get("op-rider", {});
   openSheet("Pedir asiento", `<p style="margin:0 0 4px;font:700 1.05rem var(--display)">${esc(r.origin)} → ${esc(r.destination)}</p>
+    ${r.stops ? `<p style="margin:0 0 6px;font-size:.86rem;line-height:1.6">${routeHtml(r)}</p>` : ""}
     <p style="margin:0 0 12px;color:var(--muted)">${esc(whenLabel(r))} · ${r.contribution > 0 ? money(r.contribution) + " por asiento" : "Gratis"} · ${esc(r.driver)}</p>
     <form class="f" id="bform"><div class="two"><label>Tu nombre<input name="name" required maxlength="40" value="${esc(me.driver || store.get("op-name", ""))}"></label><label>Tu WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" value="${esc(me.whatsapp || "")}"></label></div>
+    <div class="two"><label>Subo en<select name="pickup">${pointsOf(r).slice(0, -1).map((p, i) => `<option${i === (r._on || 0) ? " selected" : ""}>${esc(p.place)}</option>`).join("")}</select></label>
+      <label>Bajo en<select name="dropoff">${pointsOf(r).slice(1).map((p, i) => `<option${i + 1 === (r._off ?? pointsOf(r).length - 1) ? " selected" : ""}>${esc(p.place)}</option>`).join("")}</select></label></div>
     <label>Asientos<select name="seats">${Array.from({ length: Math.min(r.free, 6) }, (_, i) => `<option>${i + 1}</option>`).join("")}</select></label>
     <p class="hint" style="margin:0;color:var(--muted);font-size:.82rem">${esc(r.driver)} recibe tu nombre y tu WhatsApp. Cuando acepte, verás su WhatsApp en «Mis botes» para coordinar el punto de encuentro.</p>
     <span class="err" id="berr"></span><button class="btn pri" type="submit">Enviar solicitud</button></form>`);
   $("#bform").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target; $("#berr").textContent = "";
     try {
-      await api("/rides/book", { method: "POST", body: JSON.stringify({ device: DEVICE, ride_id: r.id, name: f.name.value, whatsapp: f.whatsapp.value, seats: +f.seats.value }) });
+      await api("/rides/book", { method: "POST", body: JSON.stringify({ device: DEVICE, ride_id: r.id, name: f.name.value, whatsapp: f.whatsapp.value, seats: +f.seats.value, pickup: f.pickup.value, dropoff: f.dropoff.value }) });
       store.set("op-rider", { ...me, driver: f.name.value, whatsapp: f.whatsapp.value });
       $("#sheet-b").innerHTML = `<p class="ok">¡Solicitud enviada! Revisa «Mis botes» para ver si ${esc(r.driver)} te aceptó.</p>`;
       stat("bote/pedir", "Asiento pedido", true);
@@ -944,12 +1041,12 @@ async function openMyRides() {
     ${d.driving.length ? d.driving.map(r => {
       const reqs = d.requests.filter(q => q.ride_id === r.id);
       return `<div class="panel" style="margin:8px 0"><b>${esc(r.origin)} → ${esc(r.destination)}</b><br><small style="color:var(--muted)">${esc(whenLabel(r))} · ${r.free} de ${r.seats} asientos libres</small>
-        ${reqs.length ? reqs.map(q => `<div class="row" style="margin-top:8px"><span class="grow"><b>${esc(q.name)}</b><small>${q.seats} asiento${q.seats > 1 ? "s" : ""} · ${st2[q.status]}</small></span>
+        ${reqs.length ? reqs.map(q => `<div class="row" style="margin-top:8px"><span class="grow"><b>${esc(q.name)}</b><small>${q.seats} asiento${q.seats > 1 ? "s" : ""}${q.pickup ? ` · sube en ${esc(q.pickup)}` : ""}${q.dropoff ? `, baja en ${esc(q.dropoff)}` : ""} · ${st2[q.status]}</small></span>
           ${q.status === "pending" ? `<button class="btn pri sm" type="button" data-ans="${q.id}:accept">Aceptar</button><button class="btn sm" type="button" data-ans="${q.id}:decline">No</button>` : `<a class="btn wa sm" href="${waLink(q.whatsapp, `Hola ${q.name}, soy ${store.get("op-rider", {}).driver || ""} de Xopa, tu bote ${r.origin} → ${r.destination}.`)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`).join("") : `<p style="color:var(--muted);font-size:.86rem;margin:8px 0 0">Todavía no hay solicitudes.</p>`}
         <p style="margin:10px 0 0"><button class="btn sm" type="button" data-rcancel="${r.id}">Cancelar este bote</button></p></div>`;
     }).join("") : `<p style="color:var(--muted)">No ofreces ningún bote.</p>`}
     <h3 style="font:700 1rem var(--display);margin:16px 0 8px">Como pasajero</h3>
-    ${d.riding.length ? d.riding.map(b => `<div class="row" style="margin:8px 0"><span class="grow"><b>${esc(b.origin)} → ${esc(b.destination)}</b><small>${esc(whenLabel(b))} · ${esc(b.driver)} · ${b.ride_status !== "ok" ? "Bote cancelado" : st2[b.status] || b.status}</small></span>
+    ${d.riding.length ? d.riding.map(b => `<div class="row" style="margin:8px 0"><span class="grow"><b>${esc(b.origin)} → ${esc(b.destination)}</b><small>${b.pickup ? `Subes en ${esc(b.pickup)} · ` : ""}${esc(whenLabel(b))} · ${esc(b.driver)} · ${b.ride_status !== "ok" ? "Bote cancelado" : st2[b.status] || b.status}</small></span>
         ${b.whatsapp && b.ride_status === "ok" ? `<a class="btn wa sm" href="${waLink(b.whatsapp, `Hola ${b.driver}, te escribo por el bote ${b.origin} → ${b.destination} de Xopa.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
         ${b.status !== "declined" ? `<button class="btn sm" type="button" data-leave="${b.id}">Cancelar</button>` : ""}</div>`).join("") : `<p style="color:var(--muted)">No has pedido ningún asiento.</p>`}`;
   const act = async (path, body) => { try { await api(path, { method: "POST", body: JSON.stringify({ device: DEVICE, ...body }) }); openMyRides(); loadRides(); } catch (e) { alert(e.message); } };
